@@ -74,6 +74,7 @@ island.setVerticesData(BABYLON.VertexBuffer.ColorKind,terrainColors,false,4);gra
 // Stable seeded world generation is declared before every procedural prop uses it.
 
 const roadZones=[],buildingColliders=[];
+let seed=9173;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const chunks=[];
 const makeChunk=(name,x,z,range)=>{let root=new BABYLON.TransformNode(name,scene);chunks.push({root,x,z,range,enabled:true});return root};
 const downtown=makeChunk('chunk-central-metropolis',0,0,650),westTown=makeChunk('chunk-west-waterfront',-330,-115,470),eastTown=makeChunk('chunk-east-peninsula',350,135,500),northTown=makeChunk('chunk-north-coast',-80,370,460),airportChunk=makeChunk('chunk-airport',420,-265,470),forestChunk=makeChunk('chunk-highland-forest',-100,400,520);
