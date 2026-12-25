@@ -94,6 +94,7 @@ const terrainHeightAt=(x,z)=>{
  const mountains=hill(x,z,-95,365,210,135,112)+hill(x,z,110,390,205,145,158)+hill(x,z,320,295,150,155,92)+hill(x,z,-400,5,105,170,42)+hill(x,z,-310,-225,120,95,19)+hill(x,z,365,55,95,145,28)+hill(x,z,210,300,115,90,24);
  return -5.2+shore*(5.35+low*(1-urban*.8)+mountains);
 };
+const roadLevelAt=(x,z)=>Math.max(terrainHeightAt(x,z),-2.28);
 const catmull=(p0,p1,p2,p3,t)=>{
  const t2=t*t,t3=t2*t;
  return {x:.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3),
@@ -121,7 +122,7 @@ const roadRibbon=(name,path,width,material,lift)=>{
   const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)];
   const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
   const lx=p.x+nx*half,lz=p.z+nz*half,rx=p.x-nx*half,rz=p.z-nz*half;
-  positions.push(lx,terrainHeightAt(lx,lz)+lift,lz,rx,terrainHeightAt(rx,rz)+lift,rz);
+  positions.push(lx,roadLevelAt(lx,lz)+lift,lz,rx,roadLevelAt(rx,rz)+lift,rz);
   uvs.push(0,i/(path.length-1),1,i/(path.length-1));
   if(i<path.length-1){const q=i*2;indices.push(q,q+2,q+1,q+1,q+2,q+3);}
  });
@@ -136,7 +137,7 @@ const roadDash=(path,spacing=25)=>{
   while(travelled+len>=nextMark){
    const t=(nextMark-travelled)/len,x=a.x+dx*t,z=a.z+dz*t,angle=Math.atan2(dx,dz);
    const d=BABYLON.MeshBuilder.CreateBox('road-center-dash',{width:.19,height:.035,depth:4.5},scene);
-   d.position.set(x,terrainHeightAt(x,z)+.29,z);d.rotation.y=angle;d.material=roadLine;d.isPickable=false;
+   d.position.set(x,roadLevelAt(x,z)+.29,z);d.rotation.y=angle;d.material=roadLine;d.isPickable=false;
    nextMark+=spacing;
   }
   travelled+=len;
@@ -154,6 +155,20 @@ const addRoad=(name,control,width=13,options={})=>{
   if(len<.01)continue;
   roadZones.push({x:(p.x+q.x)*.5,z:(p.z+q.z)*.5,w:width,d:len+1.4,r:Math.atan2(dx,dz)});
  }
+ let pierDistance=0,nextPier=15;
+ for(let i=0;i<path.length-1;i++){
+  const p=path[i],q=path[i+1],dx=q.x-p.x,dz=q.z-p.z,len=Math.hypot(dx,dz);
+  while(pierDistance+len>=nextPier){
+   const t=(nextPier-pierDistance)/(len||1),x=p.x+dx*t,z=p.z+dz*t;
+   if(terrainHeightAt(x,z)<-2.5){
+    const deck=roadLevelAt(x,z),bottom=-5.1,h=deck-bottom;
+    const pier=BABYLON.MeshBuilder.CreateBox(name+'-water-pier',{width:1.45,height:h,depth:1.45},scene);
+    pier.position.set(x,(deck+bottom)*.5,z);pier.material=bridgeMat;pier.isPickable=false;pier.receiveShadows=true;
+   }
+   nextPier+=15;
+  }
+  pierDistance+=len;
+ }
  if(options.dashes)roadDash(path,options.dashSpacing||25);
  if(options.guardrails){
   const railMat=guardrailMetal;
@@ -162,7 +177,7 @@ const addRoad=(name,control,width=13,options={})=>{
    for(let i=3;i<path.length;i+=4){
     const p=path[i],a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)];
     const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
-    const x=p.x+nx*side*(width*.5+1.0),z=p.z+nz*side*(width*.5+1.0),ground=terrainHeightAt(x,z);
+    const x=p.x+nx*side*(width*.5+1.0),z=p.z+nz*side*(width*.5+1.0),ground=roadLevelAt(x,z);
     const post=BABYLON.MeshBuilder.CreateCylinder(name+'-guardrail-post',{height:1.05,diameter:.14,tessellation:7},scene);
     post.position.set(x,ground+.62,z);post.material=railMat;post.isPickable=false;
     if(previous){
@@ -240,11 +255,11 @@ for(let i=8;i<coastToCity.length-8;i+=18){
  for(const side of [-1,1]){
   const x=p.x+nx*side*12.5,z=p.z+nz*side*12.5;
   const pole=BABYLON.MeshBuilder.CreateCylinder('curved-road-lamp-pole',{height:7.4,diameter:.15,tessellation:8},scene);
-  pole.position.set(x,terrainHeightAt(x,z)+3.8,z);pole.material=lampMetal;
+  pole.position.set(x,roadLevelAt(x,z)+3.8,z);pole.material=lampMetal;
   const arm=BABYLON.MeshBuilder.CreateBox('curved-road-lamp-arm',{width:2,height:.12,depth:.12},scene);
-  arm.position.set(x-nx*side*.85,terrainHeightAt(x,z)+7.45,z-nz*side*.85);arm.material=lampMetal;
+  arm.position.set(x-nx*side*.85,roadLevelAt(x,z)+7.45,z-nz*side*.85);arm.material=lampMetal;
   const bulb=BABYLON.MeshBuilder.CreateSphere('curved-road-lamp-bulb',{diameter:.3,segments:8},scene);
-  bulb.position.set(x-nx*side*1.6,terrainHeightAt(x,z)+7.34,z-nz*side*1.6);bulb.material=lampGlow;
+  bulb.position.set(x-nx*side*1.6,roadLevelAt(x,z)+7.34,z-nz*side*1.6);bulb.material=lampGlow;
  }
 }
 const facades=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a','#656e70'].map((c,i)=>mat('city-facade-'+i,c));
@@ -306,7 +321,7 @@ for(let i=0;i<34;i++){let box=BABYLON.MeshBuilder.CreateBox('shipping-container'
 const runway=BABYLON.MeshBuilder.CreateBox('airport-runway',{width:70,height:.35,depth:310},scene);runway.position.set(445,.58,-330);runway.material=asphalt;attach(runway,airportChunk);
 for(let z=-475;z<-185;z+=24){let stripe=BABYLON.MeshBuilder.CreateBox('runway-marking',{width:1.2,height:.05,depth:12},scene);stripe.position.set(445,.72,z);stripe.material=line;attach(stripe,airportChunk)}
 const terminal=BABYLON.MeshBuilder.CreateBox('airport-terminal',{width:100,height:12,depth:32},scene);terminal.position.set(445,6, -145);terminal.material=facades[2];attach(terminal,airportChunk);
-const car=new BABYLON.TransformNode('player-car',scene);car.position.set(0,.87,-244);
+const car=new BABYLON.TransformNode('player-car',scene);car.position.set(35,.87,-350);
 const paint=new BABYLON.StandardMaterial('metallic-orange-paint',scene);paint.diffuseColor=new BABYLON.Color3(.92,.31,.055);paint.specularColor=new BABYLON.Color3(.95,.72,.48);paint.specularPower=110;
 const chrome=mat('wheel-alloy','#aab4b8');chrome.specularColor=new BABYLON.Color3(.9,.9,.9);chrome.specularPower=120;
 const rubber=mat('tire-rubber','#111416');rubber.specularColor=new BABYLON.Color3(.06,.06,.06);
@@ -370,7 +385,7 @@ camera.lockedTarget=chassis;
 const keys=new Set();function setKey(k,on){on?keys.add(k):keys.delete(k)}
 globalThis.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){e.preventDefault();setKey(k,true)}});globalThis.addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}setKey(k,true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
-let speed=0,steer=0,yaw=0,last=performance.now(),hudTimer=0;
+let speed=0,steer=0,yaw=1.18,last=performance.now(),hudTimer=0;car.rotation.y=yaw;
 scene.onBeforeRenderObservable.add(()=>{
  for(const c of chunks){const active=Math.hypot(car.position.x-c.x,car.position.z-c.z)<c.range;if(active!==c.enabled){c.root.setEnabled(active);c.enabled=active}}
  const now=performance.now(),dt=Math.min(.035,(now-last)/1000);last=now;
