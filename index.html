@@ -59,8 +59,8 @@ for(let i=0;i<p.length;i+=3){
  let edge=land-Math.max(0,bays)*1.55;
  let shore=clamp((edge+.085)*5.2,0,1);
  let urban= Math.exp(-((x/300)**2+(z/240)**2)*1.8);
- let low=.16+.22*Math.sin(x*.012)*Math.cos(z*.014)+.08*Math.sin((x+z)*.031);
- let mountains=hill(x,z,-95,365,210,135,112)+hill(x,z,110,390,205,145,158)+hill(x,z,320,295,150,155,92)+hill(x,z,-400,5,105,170,42);
+ let low=.13+.19*Math.sin(x*.012)*Math.cos(z*.014)+.075*Math.sin((x+z)*.031)+.035*Math.sin(x*.057+z*.021)*Math.cos(z*.049-x*.018);
+ let mountains=hill(x,z,-95,365,210,135,112)+hill(x,z,110,390,205,145,158)+hill(x,z,320,295,150,155,92)+hill(x,z,-400,5,105,170,42)+hill(x,z,-310,-225,120,95,19)+hill(x,z,365,55,95,145,28)+hill(x,z,210,300,115,90,24);
  let height=low*(1-urban*.8)+mountains;
  p[i+1]=-5.2+shore*(5.35+height);
  let h=p[i+1];
@@ -70,39 +70,164 @@ for(let i=0;i<p.length;i+=3){
 island.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);
 let normals=[];BABYLON.VertexData.ComputeNormals(p,island.getIndices(),normals);island.setVerticesData(BABYLON.VertexBuffer.NormalKind,normals);
 island.setVerticesData(BABYLON.VertexBuffer.ColorKind,terrainColors,false,4);grass.useVertexColors=true;island.material=grass;
-const roadZones=[],buildingColliders=[];const road=(n,x,z,w,d,r=0)=>{let m=BABYLON.MeshBuilder.CreateBox(n,{width:w,height:.18,depth:d},scene);m.position.set(x,.55,z);m.rotation.y=r;m.material=asphalt;roadZones.push({x,z,w,d,r});return m};
-const seg=(n,x1,z1,x2,z2,w)=>{let dx=x2-x1,dz=z2-z1;return road(n,(x1+x2)/2,(z1+z2)/2,w,Math.hypot(dx,dz),Math.atan2(dx,dz))};
+// Stable seeded world generation is declared before every procedural prop uses it.
+
+const roadZones=[],buildingColliders=[];
 const chunks=[];
 const makeChunk=(name,x,z,range)=>{let root=new BABYLON.TransformNode(name,scene);chunks.push({root,x,z,range,enabled:true});return root};
 const downtown=makeChunk('chunk-central-metropolis',0,0,650),westTown=makeChunk('chunk-west-waterfront',-330,-115,470),eastTown=makeChunk('chunk-east-peninsula',350,135,500),northTown=makeChunk('chunk-north-coast',-80,370,460),airportChunk=makeChunk('chunk-airport',420,-265,470),forestChunk=makeChunk('chunk-highland-forest',-100,400,520);
 const attach=(mesh,root)=>{mesh.parent=root;return mesh};
-road('central-north-south-arterial',0,0,21,825);road('central-east-west-arterial',0,-8,890,19,Math.PI/2);
-seg('northwest-expressway',-5,5,-355,300,17);seg('eastern-coastal-expressway',25,8,440,190,16);seg('southern-bypass',-25,-20,340,-390,17);seg('western-coast-road',-40,-10,-420,-130,13);seg('mountain-pass-road',-60,90,115,440,12);
-for(let i=0;i<54;i++){let a=-Math.PI*.94+i*(Math.PI*1.88/53),x=405*Math.cos(a),z=295*Math.sin(a);let a2=a+Math.PI*1.88/53;seg('outer-coastal-route',x,z,405*Math.cos(a2),295*Math.sin(a2),11)}
-for(let x=-300;x<=300;x+=66){if(Math.abs(x)<30)continue;road('city-grid-street',x,0,7,360); }
-for(let z=-170;z<=190;z+=62){if(Math.abs(z+8)<26)continue;road('city-grid-avenue',0,z,590,7,Math.PI/2)}
-for(let z=-405;z<405;z+=18){let d=BABYLON.MeshBuilder.CreateBox('highway-lane-dash',{width:.28,height:.05,depth:7},scene);d.position.set(0,.68,z);d.material=line}
-for(let x=-430;x<430;x+=18){let d=BABYLON.MeshBuilder.CreateBox('boulevard-lane-dash',{width:7,height:.05,depth:.28},scene);d.position.set(x,.68,-8);d.material=line}
-const bridgeMat=mat('bridge-concrete','#777e7e');
-const bridge=(name,x1,z1,x2,z2,w)=>{let m=seg(name,x1,z1,x2,z2,w);m.position.y=.55;m.material=bridgeMat;for(let t=.18;t<.95;t+=.25){let px=x1+(x2-x1)*t,pz=z1+(z2-z1)*t,pier=BABYLON.MeshBuilder.CreateBox('bridge-pier',{width:2.2,height:8,depth:2.2},scene);pier.position.set(px,-3.4,pz);pier.material=concrete}};
-bridge('west-bay-bridge',-300,-5,-85,-125,18);bridge('inner-harbor-bridge',30,-215,230,-120,17);bridge('east-harbor-bridge',210,-110,410,-40,16);
-const sidewalkMat=mat('sidewalk-stone','#898b83'),curbMat=mat('curb-edge','#b9b6a8'),roadPaint=mat('road-paint','#ddd9c8');
-const sidewalkStrip=(name,x,z,w,d,rot=0)=>{const p=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:.22,depth:d},scene);p.position.set(x,.48,z);p.rotation.y=rot;p.material=sidewalkMat;return p;};
-for(let x=-260;x<=260;x+=65){sidewalkStrip('city-sidewalk-north',x,18,7,310);sidewalkStrip('city-sidewalk-south',x,-35,7,310);}
-for(let z=-145;z<=160;z+=62){sidewalkStrip('city-sidewalk-east',310,z,7,7);sidewalkStrip('city-sidewalk-west',-310,z,7,7);}
-for(let z=-395;z<=395;z+=12){for(const side of [-1,1]){const edge=BABYLON.MeshBuilder.CreateBox('highway-edge-line',{width:.16,height:.035,depth:5.4},scene);edge.position.set(side*9.7,.69,z);edge.material=roadPaint;}}
-for(let x=-410;x<=410;x+=16){const edge=BABYLON.MeshBuilder.CreateBox('boulevard-edge-line',{width:5.4,height:.035,depth:.16},scene);edge.position.set(x,.69,-18);edge.material=roadPaint;}
-for(let i=0;i<48;i++){const x=-470+rand()*940,z=-260+rand()*520;if(Math.abs(x)<285&&Math.abs(z)<205)continue;if(landScore(x,z)<.04||bayScore(x,z)>.03)continue;const shrub=BABYLON.MeshBuilder.CreateSphere('roadside-shrub',{diameter:1.6+rand()*1.8,segments:6},scene);shrub.position.set(x,.5,z);shrub.scaling.y=.55;shrub.material=treeMat;}
-const lampMetal=mat('lamp-metal','#303b40'),lampGlow=mat('lamp-glow','#ffe1a2');lampGlow.emissiveColor=new BABYLON.Color3(.75,.55,.25);lampGlow.disableLighting=true;
-for(let z=-330;z<=330;z+=110){for(const side of [-1,1]){const x=side*14,pole=BABYLON.MeshBuilder.CreateCylinder('street-lamp-pole',{height:7.2,diameter:.16,tessellation:8},scene);pole.position.set(x,4.15,z);pole.material=lampMetal;const arm=BABYLON.MeshBuilder.CreateBox('street-lamp-arm',{width:2.1,height:.12,depth:.12},scene);arm.position.set(x-side*.85,7.55,z);arm.material=lampMetal;const bulb=BABYLON.MeshBuilder.CreateSphere('street-lamp-bulb',{diameter:.34,segments:8},scene);bulb.position.set(x-side*1.75,7.42,z);bulb.material=lampGlow;}}
-let seed=9173,rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const roadShoulder=mat('road-shoulder','#747772'),roadCurb=mat('road-curb','#b4b4a8'),roadLine=mat('road-line','#e8e5d9');
+roadShoulder.specularColor=new BABYLON.Color3(.05,.05,.05);
+roadLine.emissiveColor=new BABYLON.Color3(.055,.05,.035);
+const terrainHeightAt=(x,z)=>{
+ const land=landScore(x,z),bays=bayScore(x,z),edge=land-Math.max(0,bays)*1.55;
+ const shore=clamp((edge+.085)*5.2,0,1),urban=Math.exp(-((x/300)**2+(z/240)**2)*1.8);
+ const low=.16+.22*Math.sin(x*.012)*Math.cos(z*.014)+.08*Math.sin((x+z)*.031);
+ const mountains=hill(x,z,-95,365,210,135,112)+hill(x,z,110,390,205,145,158)+hill(x,z,320,295,150,155,92)+hill(x,z,-400,5,105,170,42)+hill(x,z,-310,-225,120,95,19)+hill(x,z,365,55,95,145,28)+hill(x,z,210,300,115,90,24);
+ return -5.2+shore*(5.35+low*(1-urban*.8)+mountains);
+};
+const catmull=(p0,p1,p2,p3,t)=>{
+ const t2=t*t,t3=t2*t;
+ return {x:.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3),
+ z:.5*((2*p1.z)+(-p0.z+p2.z)*t+(2*p0.z-5*p1.z+4*p2.z-p3.z)*t2+(-p0.z+3*p1.z-3*p2.z+p3.z)*t3)};
+};
+const smoothRoadPath=(points,steps=7)=>{
+ const out=[];
+ for(let i=0;i<points.length-1;i++){
+  const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];
+  for(let k=0;k<steps;k++)out.push(catmull(p0,p1,p2,p3,k/steps));
+ }
+ out.push({...points[points.length-1]});
+ return out;
+};
+const offsetRoadPath=(path,offset)=>{
+ return path.map((p,i)=>{
+  const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)];
+  const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
+  return {x:p.x+nx*offset,z:p.z+nz*offset};
+ });
+};
+const roadRibbon=(name,path,width,material,lift)=>{
+ const positions=[],uvs=[],indices=[],half=width*.5;
+ path.forEach((p,i)=>{
+  const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)];
+  const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
+  const lx=p.x+nx*half,lz=p.z+nz*half,rx=p.x-nx*half,rz=p.z-nz*half;
+  positions.push(lx,terrainHeightAt(lx,lz)+lift,lz,rx,terrainHeightAt(rx,rz)+lift,rz);
+  uvs.push(0,i/(path.length-1),1,i/(path.length-1));
+  if(i<path.length-1){const q=i*2;indices.push(q,q+1,q+2,q+1,q+3,q+2);}
+ });
+ const vd=new BABYLON.VertexData();vd.positions=positions;vd.indices=indices;vd.uvs=uvs;
+ const normals=[];BABYLON.VertexData.ComputeNormals(positions,indices,normals);vd.normals=normals;
+ const mesh=new BABYLON.Mesh(name,scene);vd.applyToMesh(mesh,true);mesh.material=material;mesh.isPickable=false;mesh.checkCollisions=false;return mesh;
+};
+const roadDash=(path,spacing=25)=>{
+ let travelled=0,nextMark=13;
+ for(let i=0;i<path.length-1;i++){
+  const a=path[i],b=path[i+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+  while(travelled+len>=nextMark){
+   const t=(nextMark-travelled)/len,x=a.x+dx*t,z=a.z+dz*t,angle=Math.atan2(dx,dz);
+   const d=BABYLON.MeshBuilder.CreateBox('road-center-dash',{width:.19,height:.035,depth:4.5},scene);
+   d.position.set(x,terrainHeightAt(x,z)+.29,z);d.rotation.y=angle;d.material=roadLine;d.isPickable=false;
+   nextMark+=spacing;
+  }
+  travelled+=len;
+ }
+};
+const addRoad=(name,control,width=13,options={})=>{
+ const path=smoothRoadPath(control,options.steps||7);
+ roadRibbon(name+'-shoulder',path,width+2.4,roadShoulder,.095);
+ roadRibbon(name+'-surface',path,width,asphalt,.19);
+ const edgeOffset=width*.5-.42;
+ roadRibbon(name+'-edge-left',offsetRoadPath(path,edgeOffset),.16,roadLine,.235);
+ roadRibbon(name+'-edge-right',offsetRoadPath(path,-edgeOffset),.16,roadLine,.235);
+ for(let i=0;i<path.length-1;i++){
+  const p=path[i],q=path[i+1],dx=q.x-p.x,dz=q.z-p.z,len=Math.hypot(dx,dz);
+  if(len<.01)continue;
+  roadZones.push({x:(p.x+q.x)*.5,z:(p.z+q.z)*.5,w:width,d:len+1.4,r:Math.atan2(dx,dz)});
+ }
+ if(options.dashes)roadDash(path,options.dashSpacing||25);
+ if(options.sidewalks){
+  for(const side of [-1,1]){
+   const offset=side*(width*.5+2.1);
+   roadRibbon(name+'-walk-'+side,offsetRoadPath(path,offset),2.15,concrete,.115);
+   roadRibbon(name+'-curb-'+side,offsetRoadPath(path,side*(width*.5+.82)),.24,roadCurb,.22);
+  }
+ }
+ return path;
+};
+
+// Curved, connected routes drawn as road splines instead of a grid of long boxes.
+const coastalLoop=addRoad('coastal-grand-loop',[
+ {x:-420,z:-185},{x:-400,z:-285},{x:-300,z:-345},{x:-145,z:-365},{x:35,z:-350},
+ {x:215,z:-300},{x:360,z:-215},{x:425,z:-85},{x:405,z:75},{x:310,z:220},
+ {x:165,z:315},{x:-15,z:350},{x:-190,z:315},{x:-335,z:230},{x:-420,z:90},{x:-435,z:-35}
+],15,{dashes:true,dashSpacing:27});
+const coastToCity=addRoad('coast-to-city-highway',[
+ {x:-430,z:-155},{x:-340,z:-105},{x:-275,z:-35},{x:-215,z:55},{x:-125,z:95},
+ {x:-45,z:55},{x:25,z:-20},{x:120,z:-70},{x:220,z:-48},{x:315,z:15},{x:430,z:125}
+],18,{dashes:true,dashSpacing:24});
+const southernExpress=addRoad('southern-coastal-express',[
+ {x:-230,z:-320},{x:-145,z:-260},{x:-35,z:-235},{x:90,z:-250},{x:215,z:-300},
+ {x:340,z:-330},{x:445,z:-285}
+],14,{dashes:true,dashSpacing:28});
+const mountainPass=addRoad('mountain-pass',[
+ {x:-150,z:80},{x:-205,z:145},{x:-190,z:215},{x:-120,z:278},
+ {x:-25,z:330},{x:70,z:390},{x:120,z:465}
+],11,{dashes:true,dashSpacing:23});
+const harborRoad=addRoad('east-harbor-boulevard',[
+ {x:115,z:-65},{x:205,z:-90},{x:275,z:-155},{x:355,z:-175},{x:430,z:-125},{x:475,z:-55}
+],13,{dashes:true,dashSpacing:24});
+const waterfrontRoad=addRoad('west-waterfront-drive',[
+ {x:-410,z:110},{x:-355,z:38},{x:-300,z:-35},{x:-250,z:-110},{x:-180,z:-165},{x:-105,z:-175}
+],12,{dashes:true,dashSpacing:25});
+const cityRing=addRoad('downtown-parkway',[
+ {x:-165,z:-135},{x:-195,z:-55},{x:-165,z:38},{x:-85,z:125},{x:30,z:155},
+ {x:145,z:112},{x:190,z:25},{x:165,z:-78},{x:75,z:-155},{x:-45,z:-180},{x:-165,z:-135}
+],13,{dashes:true,sidewalks:true,dashSpacing:24});
+addRoad('downtown-east-west',[
+ {x:-190,z:-18},{x:-110,z:-37},{x:-25,z:-22},{x:60,z:5},{x:145,z:20},{x:220,z:-6}
+],10,{sidewalks:true});
+addRoad('downtown-north-south',[
+ {x:-65,z:-180},{x:-45,z:-105},{x:-10,z:-30},{x:22,z:45},{x:12,z:125},{x:58,z:195}
+],10,{sidewalks:true});
+addRoad('north-residential-bend',[
+ {x:-230,z:185},{x:-145,z:205},{x:-60,z:195},{x:25,z:215},{x:110,z:205},{x:185,z:172}
+],9,{sidewalks:true});
+addRoad('east-district-loop',[
+ {x:205,z:18},{x:268,z:55},{x:325,z:125},{x:300,z:198},{x:235,z:205},{x:185,z:145},{x:205,z:18}
+],10,{sidewalks:true});
+addRoad('port-access-road',[
+ {x:175,z:-90},{x:210,z:-132},{x:260,z:-180},{x:305,z:-220},{x:360,z:-248}
+],12,{dashes:true});
+addRoad('airport-connector',[
+ {x:300,z:-220},{x:355,z:-260},{x:405,z:-325},{x:445,z:-405}
+],12,{dashes:true});
+
+// A small set of repeated roadside lamps follows the curved highway.
+const lampMetal=mat('lamp-metal','#303b40'),lampGlow=mat('lamp-glow','#ffe1a2');
+lampGlow.emissiveColor=new BABYLON.Color3(.75,.55,.25);lampGlow.disableLighting=true;
+for(let i=8;i<coastToCity.length-8;i+=18){
+ const p=coastToCity[i],a=coastToCity[i-1],b=coastToCity[i+1];
+ const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
+ for(const side of [-1,1]){
+  const x=p.x+nx*side*12.5,z=p.z+nz*side*12.5;
+  const pole=BABYLON.MeshBuilder.CreateCylinder('curved-road-lamp-pole',{height:7.4,diameter:.15,tessellation:8},scene);
+  pole.position.set(x,terrainHeightAt(x,z)+3.8,z);pole.material=lampMetal;
+  const arm=BABYLON.MeshBuilder.CreateBox('curved-road-lamp-arm',{width:2,height:.12,depth:.12},scene);
+  arm.position.set(x-nx*side*.85,terrainHeightAt(x,z)+7.45,z-nz*side*.85);arm.material=lampMetal;
+  const bulb=BABYLON.MeshBuilder.CreateSphere('curved-road-lamp-bulb',{diameter:.3,segments:8},scene);
+  bulb.position.set(x-nx*side*1.6,terrainHeightAt(x,z)+7.34,z-nz*side*1.6);bulb.material=lampGlow;
+ }
+}
 const facades=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a','#656e70'].map((c,i)=>mat('city-facade-'+i,c));
 const roof=mat('roof-concrete','#454d50'),towerMats=['#53666b','#6e7d7d','#8a9690','#596d75'].map((c,i)=>mat('tower-'+i,c)),towerGlass=mat('tower-glass','#42616b');
 const facadePalette=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a','#656e70'];
 const makeFacadeTexture=(name,base,seed)=>{const tex=new BABYLON.DynamicTexture(name,{width:256,height:256},scene,false),ctx=tex.getContext();ctx.fillStyle=base;ctx.fillRect(0,0,256,256);let k=seed;const rnd=()=>{k=(k*1664525+1013904223)>>>0;return k/4294967296};ctx.fillStyle='rgba(20,29,34,.34)';for(let y=10;y<250;y+=28){for(let x=9;x<250;x+=25){const w=12+rnd()*5,h=12+rnd()*6;ctx.fillRect(x,y,w,h);ctx.fillStyle=`rgba(${80+Math.floor(rnd()*55)},${126+Math.floor(rnd()*55)},${143+Math.floor(rnd()*52)},.62)`;ctx.fillRect(x+2,y+2,w-4,h-4);ctx.fillStyle='rgba(20,29,34,.34)';}}ctx.fillStyle='rgba(255,255,255,.08)';for(let y=0;y<256;y+=64)ctx.fillRect(0,y,256,2);tex.update(false);return tex;};
 const facadeTextures=facades.map((m,i)=>{m.diffuseTexture=makeFacadeTexture('facade-windows-'+i,facadePalette[i],i*31+7);m.diffuseColor=new BABYLON.Color3(1,1,1);m.specularColor=new BABYLON.Color3(.12,.14,.16);m.specularPower=28;return m.diffuseTexture;});
 towerMats.forEach((m,i)=>{m.diffuseTexture=makeFacadeTexture('tower-windows-'+i,['#43565e','#53666b','#64767a','#465b66'][i],i*71+17);m.diffuseColor=new BABYLON.Color3(1,1,1);m.specularColor=new BABYLON.Color3(.2,.24,.27);m.specularPower=48;});
-const building=(root,x,z,w,d,h,idx)=>{buildingColliders.push({x,z,hw:w*.56,hd:d*.56});let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){for(let k=1;k<2;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-window-band',{width:w+.035,height:.38,depth:d+.035},scene);band.position.set(x,h*k/4,z);band.material=towerGlass;attach(band,root)}}};
+const building=(root,x,z,w,d,h,idx)=>{buildingColliders.push({x,z,hw:w*.56,hd:d*.56});let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){const crown=BABYLON.MeshBuilder.CreateBox('tower-roof-crown',{width:w*.72,height:Math.min(5,h*.08),depth:d*.72},scene);crown.position.set(x,h+.8,z);crown.material=towerMats[(idx+1)%towerMats.length];attach(crown,root);for(let k=1;k<4;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-floor-band',{width:w+.06,height:.16,depth:d+.06},scene);band.position.set(x,h*k/4,z);band.material=towerGlass;attach(band,root)}}else{const parapet=BABYLON.MeshBuilder.CreateBox('building-roof-parapet',{width:w*.94,height:.42,depth:d*.94},scene);parapet.position.set(x,h+.42,z);parapet.material=roof;attach(parapet,root)}};
 for(let x=-180;x<=180;x+=28)for(let z=-145;z<=145;z+=30){
  if(Math.abs(x)<18||Math.abs(z+8)<16)continue;
  let core=Math.abs(x)<112&&Math.abs(z)<100;
