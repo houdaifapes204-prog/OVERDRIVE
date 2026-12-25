@@ -800,6 +800,9 @@ canvas.addEventListener('pointerup',e=>{
 canvas.addEventListener('pointercancel',e=>{if(cameraPointer===e.pointerId)cameraPointer=null;});
 canvas.addEventListener('dblclick',resetCamera);
 
+// Compatibility alias for older city-map references.
+const cityRing=[];
+const CityRing=cityRing;
 const mapCanvas=document.getElementById('mapCanvas'),mc=mapCanvas.getContext('2d');
 const mapX=x=>250+x*.45,mapY=z=>160-z*.25;
 const mapRoads=[
