@@ -38,3 +38,9 @@ The game checks the rotated vehicle footprint at nine off-road points before all
 - Do not describe the game as fully tested until it has been tested on the target phone.
 
 GitHub Pages and public CDN availability remain subject to their providers' service limits.
+
+
+## Compact coastal-city test build
+The city has been rebuilt as a compact, ordered district with exactly four internal streets, sidewalks, street lamps and eight placed buildings. The city and airport terrain pads are blended flat into the terrain height function so roads and building bases meet the ground more consistently. A parked coastal caravan sits near the west shore. Additional sandy strips mark the island's north, south, east and west shores. The airport runway, taxiway and apron are included in road-surface checks so the car can drive across them without the ordinary terrain collision test treating them as open water.
+
+The test vehicle now starts on the compact city avenue. This is a procedural mobile game prototype, not a finished AAA open-world game. Please test for any remaining terrain seams, building overlaps and airport height mismatches on the target phone.
