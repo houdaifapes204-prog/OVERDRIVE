@@ -123,7 +123,7 @@ const roadZones=[],buildingColliders=[];
 // Random generator is initialized at the start of the scene initializer.
 const chunks=[];
 const makeChunk=(name,x,z,range)=>{let root=new BABYLON.TransformNode(name,scene);chunks.push({root,x,z,range,enabled:true});return root};
-const downtown=makeChunk('chunk-central-metropolis',0,0,650),westTown=makeChunk('chunk-west-waterfront',-330,-115,470),eastTown=makeChunk('chunk-east-peninsula',350,135,500),northTown=makeChunk('chunk-north-coast',-80,370,460),airportChunk=makeChunk('chunk-airport',420,-265,470),forestChunk=makeChunk('chunk-highland-forest',-100,400,520);
+const downtown=makeChunk('chunk-central-metropolis',0,0,440),westTown=makeChunk('chunk-west-waterfront',-330,-115,360),eastTown=makeChunk('chunk-east-peninsula',350,135,380),northTown=makeChunk('chunk-north-coast',-80,370,370),airportChunk=makeChunk('chunk-airport',420,-265,350),forestChunk=makeChunk('chunk-highland-forest',-100,400,390);
 const attach=(mesh,root)=>{mesh.parent=root;return mesh};
 const roadShoulder=mat('road-shoulder','#747772'),roadCurb=mat('road-curb','#b4b4a8'),roadLine=mat('road-line','#e8e5d9');
 const guardrailMetal=mat('guardrail-metal','#68747a');guardrailMetal.specularColor=new BABYLON.Color3(.55,.58,.6);guardrailMetal.specularPower=55;
@@ -341,7 +341,7 @@ const pinePrototype=BABYLON.MeshBuilder.CreateCylinder('pine-canopy-prototype',{
 const leafPrototype=BABYLON.MeshBuilder.CreateSphere('broadleaf-canopy-prototype',{diameter:4.6,segments:7},scene);leafPrototype.material=treeMat;leafPrototype.isVisible=false;
 const leafLight=mat('leaf-light','#456b48');
 const roundLeafPrototype=BABYLON.MeshBuilder.CreateSphere('round-leaf-prototype',{diameter:3.2,segments:6},scene);roundLeafPrototype.material=leafLight;roundLeafPrototype.isVisible=false;
-const vegetationChunk=makeChunk('chunk-nearby-meadow-grass',0,0,630);
+const vegetationChunk=makeChunk('chunk-nearby-meadow-grass',0,0,390);
 const grassBladeMat=mat('meadow-blade-material','#6d9149');grassBladeMat.specularColor=new BABYLON.Color3(.025,.035,.018);grassBladeMat.backFaceCulling=false;
 const bladeA=BABYLON.MeshBuilder.CreatePlane('grass-blade-a-prototype',{width:.22,height:.78,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
 const bladeB=BABYLON.MeshBuilder.CreatePlane('grass-blade-b-prototype',{width:.19,height:.68,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
@@ -377,7 +377,7 @@ for(let i=0;i<24;i++){
  let peak=BABYLON.MeshBuilder.CreateCylinder('mountain-peak',{height:h,diameterTop:1.8,diameterBottom:25+rand()*24,tessellation:6},scene);peak.position.set(x,h*.43,z);peak.material=rockMat;attach(peak,forestChunk);
 }
 for(let i=0;i<22;i++){let a=i*Math.PI/11,x=418*Math.cos(a),z=310*Math.sin(a),b=BABYLON.MeshBuilder.CreateDisc('sandy-cove',{radius:12+rand()*10,tessellation:18},scene);b.position.set(x,.08,z);b.scaling.set(1,.12,.62);b.rotation.y=-a;b.material=sand}
-const palmChunk=makeChunk('chunk-coastal-palms-and-rocks',0,0,620);
+const palmChunk=makeChunk('chunk-coastal-palms-and-rocks',0,0,390);
 const palmBark=mat('palm-trunk-material','#8d704b'),palmLeaf=mat('palm-leaf-material','#346744'),palmLeafLight=mat('palm-leaf-light','#56814a');
 const palmTrunkPrototype=BABYLON.MeshBuilder.CreateCylinder('palm-trunk-prototype',{height:6.4,diameter:.46,tessellation:7},scene);palmTrunkPrototype.material=palmBark;palmTrunkPrototype.isVisible=false;
 const palmFrondA=BABYLON.MeshBuilder.CreatePlane('palm-frond-a-prototype',{width:.72,height:4.9,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);palmFrondA.material=palmLeaf;palmFrondA.isVisible=false;
@@ -540,14 +540,14 @@ let carModelLoaded=false;
   fallbackNodes.forEach(n=>{if(n.name!=="soft-car-contact-shadow")n.setEnabled(false);});
   carModelLoaded=true;camera.lockedTarget=cameraTarget;
   const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>REALISTIC SEDAN';
-  console.info("OVERDRIVE realistic CC0 sedan loaded; model scaled to 4.45m and grounded",size);
+  console.info("OVERDRIVE realistic CC0 sedan loaded; model scaled to 4.6m and grounded",size);
  }catch(err){
   const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>OPTIMIZED FALLBACK CAR';
   console.warn("Realistic sedan could not load; keeping optimized fallback car:",err);
  }
 })();
 let flightAirliner=null;
-const aircraftTrafficChunk=makeChunk('chunk-aircraft-traffic',0,0,1200);
+const aircraftTrafficChunk=makeChunk('chunk-aircraft-traffic',0,0,760);
 const buildFallbackAirliner=(parent,name,scale=1)=>{
  const root=new BABYLON.TransformNode(name,scene);root.parent=parent;root.scaling.setAll(scale);
  const white=mat(name+'-paint','#e8e7df'),wingMat=mat(name+'-wing-paint','#e6e7e3'),navy=mat(name+'-tail-paint','#245078'),windowMat=mat(name+'-windows','#24475c'),metal=mat(name+'-engine-metal','#68737a'),darkWheel=mat(name+'-wheel-rubber','#202428');
@@ -580,6 +580,7 @@ const skyAircraftFallback=buildFallbackAirliner(aircraftTrafficChunk,'sky-airlin
 skyAircraftFallback.position.set(0,110,0);
 (async()=>{
  try{
+  while(Math.hypot(car.position.x-445,car.position.z+330)>330){await new Promise(resolve=>globalThis.setTimeout(resolve,1400));}
   await ensureGLTFLoader();
   const planeUrl="https://cdn.mint.gg/owned-artifacts/2f90c9ea2438df6de3852745948e02bdd1d4df1a662cb8b12c14a043eb5fc2cc";
   const loaded=await BABYLON.SceneLoader.ImportMeshAsync(null,"",planeUrl,scene,undefined,".glb");
