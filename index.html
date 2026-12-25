@@ -37,12 +37,15 @@ try{
 // Hoisted deterministic random generator: available before any procedural world code.
 let seed=9173;
 function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:true,powerPreference:'high-performance'});
-let mobileScale=1;engine.setHardwareScalingLevel(mobileScale);
+const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false,antialias:true,powerPreference:'high-performance'});
+const deviceScale=Math.min(2.5,Math.max(1,window.devicePixelRatio||1));
+let qualityScale=deviceScale>=1.5?1.14:1.04;
+const applyRenderScale=()=>engine.setHardwareScalingLevel(qualityScale/deviceScale);
+applyRenderScale();
 let nextQualityCheck=performance.now()+2200;
 const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.52,.69,.78,1);scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=1.08;scene.imageProcessingConfiguration.contrast=1.18;scene.skipPointerMovePicking=true;
 const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,6,-16),scene);scene.activeCamera=camera;camera.radius=14;camera.heightOffset=5.4;camera.rotationOffset=180;camera.cameraAcceleration=.065;camera.maxCameraSpeed=12;camera.lowerRadiusLimit=10;camera.upperRadiusLimit=21;
-const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.58;hemi.groundColor=new BABYLON.Color3(.22,.25,.20);const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.65;sun.shadowMinZ=1;sun.shadowMaxZ=420;
+const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.58;hemi.groundColor=new BABYLON.Color3(.22,.25,.20);const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.65;sun.shadowMinZ=1;sun.shadowMaxZ=320;
 const shadowGen=new BABYLON.ShadowGenerator(1024,sun);shadowGen.usePercentageCloserFiltering=true;shadowGen.filteringQuality=BABYLON.ShadowGenerator.QUALITY_LOW;shadowGen.bias=.00065;shadowGen.normalBias=.018;
 try{
  const studioEnv=BABYLON.CubeTexture.CreateFromPrefilteredData("https://assets.babylonjs.com/core/environments/environmentSpecular.env",scene);
@@ -52,7 +55,7 @@ try{
 const mat=(n,c)=>{let m=new BABYLON.StandardMaterial(n,scene);m.diffuseColor=BABYLON.Color3.FromHexString(c);m.specularColor=new BABYLON.Color3(.12,.12,.12);return m};
 const grass=mat('grass','#ffffff'),sand=mat('sand','#ffffff'),asphalt=mat('asphalt','#ffffff'),line=mat('lines','#f0eee3'),sea=mat('sea','#2e8495'),concrete=mat('concrete','#7d8582'),glass=mat('glass','#6f9ca7'),tire=mat('rubber','#171b1c'),dark=mat('dark','#17242b'),amber=mat('amber','#e8a12a'),treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('rock','#777b75');
 const bridgeMat=mat('bridge-concrete','#777f80');bridgeMat.specularColor=new BABYLON.Color3(.18,.18,.17);
-const noiseTexture=(name,baseColor,scale,seed)=>{const tex=new BABYLON.DynamicTexture(name,{width:256,height:256},scene,false),ctx=tex.getContext();ctx.fillStyle=baseColor;ctx.fillRect(0,0,256,256);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};for(let i=0;i<5200;i++){const v=Math.floor(35+rnd()*90);ctx.fillStyle=`rgba(${v},${v},${v},${.045+rnd()*.12})`;ctx.fillRect(rnd()*256,rnd()*256,1+rnd()*3,1+rnd()*3)}tex.update(false);tex.wrapU=BABYLON.Texture.WRAP_ADDRESSMODE;tex.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;tex.anisotropicFilteringLevel=4;tex.uScale=scale;tex.vScale=scale;return tex;};
+const noiseTexture=(name,baseColor,scale,seed)=>{const tex=new BABYLON.DynamicTexture(name,{width:384,height:384},scene,false),ctx=tex.getContext();ctx.fillStyle=baseColor;ctx.fillRect(0,0,256,256);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};for(let i=0;i<6500;i++){const v=Math.floor(35+rnd()*90);ctx.fillStyle=`rgba(${v},${v},${v},${.045+rnd()*.12})`;ctx.fillRect(rnd()*256,rnd()*256,1+rnd()*3,1+rnd()*3)}tex.update(false);tex.wrapU=BABYLON.Texture.WRAP_ADDRESSMODE;tex.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;tex.anisotropicFilteringLevel=8;tex.uScale=scale;tex.vScale=scale;return tex;};
 grass.diffuseTexture=noiseTexture('grass-grain','#65764a',10,41);sand.diffuseTexture=noiseTexture('sand-grain','#bdaa7b',8,77);asphalt.diffuseTexture=noiseTexture('asphalt-grain','#303438',5,99);asphalt.specularColor=new BABYLON.Color3(.035,.035,.035);asphalt.specularPower=18;sand.specularColor=new BABYLON.Color3(.08,.07,.05);sea.specularColor=new BABYLON.Color3(.62,.72,.78);sea.specularPower=128;sea.diffuseColor=new BABYLON.Color3(.58,.78,.82);sea.alpha=.97;sea.backFaceCulling=false;
 const waterBump=noiseTexture('water-normal-detail','#808080',14,271);sea.bumpTexture=waterBump;waterBump.level=.22;
 grass.bumpTexture=noiseTexture('grass-surface-bump','#808080',9,351);grass.bumpTexture.level=.12;
@@ -60,7 +63,7 @@ sand.bumpTexture=noiseTexture('sand-surface-bump','#808080',12,461);sand.bumpTex
 asphalt.bumpTexture=noiseTexture('asphalt-surface-bump','#808080',8,571);asphalt.bumpTexture.level=.14;
 grass.specularColor=new BABYLON.Color3(.045,.05,.035);
 
-scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.00026;scene.fogColor=new BABYLON.Color3(.58,.73,.79);
+scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.00019;scene.fogColor=new BABYLON.Color3(.58,.73,.79);
 // Procedural Mediterranean sky dome with a soft sun halo and layered cloud bands.
 const skyTexture=new BABYLON.DynamicTexture('overdrive-sky-texture',{width:1024,height:512},scene,false);
 const skyCtx=skyTexture.getContext();
@@ -464,7 +467,7 @@ const isOnRoadAt=(x,z)=>{
 const safeGroundAt=(x,z,onRoad)=>{
  if(onRoad)return true;
  const edge=landScore(x,z)-Math.max(0,bayScore(x,z))*1.55;
- return edge>-.10&&terrainHeightAt(x,z)>-2.4;
+ return edge>-.015&&terrainHeightAt(x,z)>-2.35;
 };
 const car=new BABYLON.TransformNode('player-car',scene);car.position.set(35,roadLevelAt(35,-350)+.19,-350);
 const paint=new BABYLON.StandardMaterial('metallic-orange-paint',scene);paint.diffuseColor=new BABYLON.Color3(.92,.31,.055);paint.specularColor=new BABYLON.Color3(.95,.72,.48);paint.specularPower=110;
@@ -609,7 +612,8 @@ document.querySelectorAll('[data-key]').forEach(b=>{
  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}setKey(k,true)});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)));
 });
-let cameraBaseRadius=14,speed=0,steer=0,yaw=1.18,last=performance.now(),hudTimer=0,cullClock=0;
+let cameraBaseRadius=14,cameraUserHeight=5.4,cameraSafeRadius=14,cameraTerrainLift=0,cameraProbeClock=0;
+let speed=0,steer=0,yaw=1.18,last=performance.now(),hudTimer=0,cullClock=0;
 let lastSafe={x:car.position.x,z:car.position.z};
 car.rotation.y=yaw;
 scene.onBeforeRenderObservable.add(()=>{
@@ -619,7 +623,8 @@ scene.onBeforeRenderObservable.add(()=>{
  if(cullClock>=.22){
   for(const c of chunks){
    const dx=c.x-car.position.x,dz=c.z-car.position.z,distance=Math.hypot(dx,dz);
-   const ahead=dx*Math.sin(yaw)+dz*Math.cos(yaw);
+   const travelDirection=speed<-.2?-1:1;
+   const ahead=(dx*Math.sin(yaw)+dz*Math.cos(yaw))*travelDirection;
    const active=distance<c.range&&(c.root!==vegetationChunk||ahead>-180);
    if(active!==c.enabled){c.root.setEnabled(active);c.enabled=active;}
   }
@@ -637,31 +642,58 @@ scene.onBeforeRenderObservable.add(()=>{
  yaw+=Math.max(-1.15,Math.min(1.15,yawRate))*dt;
  if(yaw>Math.PI)yaw-=Math.PI*2;else if(yaw< -Math.PI)yaw+=Math.PI*2;
  car.rotation.y=yaw;
- const nextX=car.position.x+Math.sin(yaw)*speed*dt,nextZ=car.position.z+Math.cos(yaw)*speed*dt;
- let hitBuilding=false;
- for(const o of querySpatial(buildingGrid,nextX,nextZ,14)){
-  const dx=nextX-o.x,dz=nextZ-o.z;
-  if(Math.abs(dx)<o.hw+1.45&&Math.abs(dz)<o.hd+2.35){hitBuilding=true;break;}
+ const travelDistance=speed*dt,substeps=Math.max(1,Math.ceil(Math.abs(travelDistance)/.65)),stepDistance=travelDistance/substeps;
+ let blocked=false;
+ for(let stepIndex=0;stepIndex<substeps;stepIndex++){
+  const nextX=car.position.x+Math.sin(yaw)*stepDistance,nextZ=car.position.z+Math.cos(yaw)*stepDistance;
+  let hitBuilding=false;
+  for(const o of querySpatial(buildingGrid,nextX,nextZ,14)){
+   const dx=nextX-o.x,dz=nextZ-o.z;
+   if(Math.abs(dx)<o.hw+1.45&&Math.abs(dz)<o.hd+2.35){hitBuilding=true;break;}
+  }
+  const nextOnRoad=isOnRoadAt(nextX,nextZ),safeSurface=safeGroundAt(nextX,nextZ,nextOnRoad);
+  if(hitBuilding||!safeSurface){blocked=true;break;}
+  car.position.x=nextX;car.position.z=nextZ;lastSafe.x=nextX;lastSafe.z=nextZ;
  }
- const nextOnRoad=isOnRoadAt(nextX,nextZ),safeSurface=safeGroundAt(nextX,nextZ,nextOnRoad);
- if(hitBuilding||!safeSurface){speed=-speed*.12;steer*=.55;}
- else{car.position.x=nextX;car.position.z=nextZ;lastSafe.x=nextX;lastSafe.z=nextZ;}
+ if(blocked){speed=-speed*.08;steer*=.58;}
  const onRoad=isOnRoadAt(car.position.x,car.position.z);
  if(!onRoad)speed*=Math.exp(-.82*dt);
  const ground=onRoad?roadLevelAt(car.position.x,car.position.z):terrainHeightAt(car.position.x,car.position.z);
  if(!Number.isFinite(ground)||ground< -2.65){
   car.position.x=lastSafe.x;car.position.z=lastSafe.z;speed=0;
  }else{
-  car.position.y=ground+(onRoad ? .19 : .035)+Math.sin(now*.012)*.008*Math.min(1,Math.abs(speed)/12);
+  const rideHeight=ground+(onRoad ? .21 : .045);
+  car.position.y+=(rideHeight-car.position.y)*Math.min(1,dt*(onRoad?25:17));
  }
- car.rotation.z=-steer*Math.min(1,Math.abs(speed)/18)*.035;
- car.rotation.x=(brake ? .018 : throttle ? -.009 : 0)*Math.min(1,Math.abs(speed)/18);
+ const slopeStep=1.45,forwardX=Math.sin(yaw),forwardZ=Math.cos(yaw);
+ const terrainPitch=onRoad?0:Math.atan2(terrainHeightAt(car.position.x+forwardX*slopeStep,car.position.z+forwardZ*slopeStep)-terrainHeightAt(car.position.x-forwardX*slopeStep,car.position.z-forwardZ*slopeStep),slopeStep*2);
+ const sideX=Math.cos(yaw),sideZ=-Math.sin(yaw);
+ const terrainRoll=onRoad?0:Math.atan2(terrainHeightAt(car.position.x+sideX*slopeStep,car.position.z+sideZ*slopeStep)-terrainHeightAt(car.position.x-sideX*slopeStep,car.position.z-sideZ*slopeStep),slopeStep*2);
+ car.rotation.z=-steer*Math.min(1,Math.abs(speed)/18)*.035-terrainRoll*.62;
+ car.rotation.x=-terrainPitch*.68+(brake ? .018 : throttle ? -.009 : 0)*Math.min(1,Math.abs(speed)/18);
  const skyPlane=flightAirliner||skyAircraftFallback,t=now*.00011;
  skyPlane.position.x=160+Math.cos(t)*210;skyPlane.position.z=115+Math.sin(t)*145;skyPlane.position.y=105+Math.sin(t*1.7)*4;skyPlane.rotation.y=Math.atan2(-210*Math.sin(t),145*Math.cos(t));
  waterBump.uOffset=(waterBump.uOffset+dt*.003)%1;waterBump.vOffset=(waterBump.vOffset-dt*.0017+1)%1;
  steeringPivots.forEach(p=>p.rotation.y=steer*.46);
  wheelMeshes.forEach(w=>w.rotation.x+=speed*dt*1.45);
- camera.radius=cameraBaseRadius+Math.min(3.2,Math.abs(speed)*.055);
+ const normalCameraRadius=cameraBaseRadius+Math.min(3.2,Math.abs(speed)*.055);
+ cameraProbeClock+=dt;
+ if(cameraProbeClock>=.14){
+  const camPos=camera.position,nearby=querySpatial(buildingGrid,camPos.x,camPos.z,7);
+  let blockedCamera=false;
+  for(const building of nearby){
+   if(Math.abs(camPos.x-building.x)<building.hw+.8&&Math.abs(camPos.z-building.z)<building.hd+.8){blockedCamera=true;break;}
+  }
+  const wantedRadius=blockedCamera?Math.max(7.2,normalCameraRadius-4.2):normalCameraRadius;
+  cameraSafeRadius+=(wantedRadius-cameraSafeRadius)*.34;
+  const cameraFloor=terrainHeightAt(camPos.x,camPos.z);
+  const wantedLift=clamp(cameraFloor+2.15-camPos.y,0,3.2);
+  cameraTerrainLift+=(wantedLift-cameraTerrainLift)*.32;
+  cameraProbeClock=0;
+ }
+ camera.radius=cameraSafeRadius;
+ camera.heightOffset=clamp(cameraUserHeight+cameraTerrainLift,3.1,10.5);
+ camera.fov=clamp(.8+Math.abs(speed)*.0012,.8,.87);
  hudTimer+=dt;
  if(hudTimer>.12){
   const area=Math.abs(car.position.x)>90?'CITY DISTRICT':Math.abs(car.position.z)>150?'GREEN HIGHLANDS':'COASTAL HIGHWAY';
@@ -675,17 +707,19 @@ scene.onBeforeRenderObservable.add(()=>{
 document.getElementById('start').addEventListener('click',()=>document.getElementById('intro').classList.add('hide'));
 // Drag across the 3D view to orbit the follow camera; double tap resets it.
 let cameraPointer=null,lastPointerX=0,lastPointerY=0,cameraDownX=0,cameraDownY=0,cameraMoved=false,lastCameraTap=0;
-const resetCamera=()=>{camera.rotationOffset=180;camera.heightOffset=5.4;cameraBaseRadius=14;};
+const resetCamera=()=>{camera.rotationOffset=180;cameraUserHeight=5.4;cameraTerrainLift=0;cameraSafeRadius=14;cameraBaseRadius=14;};
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
- cameraPointer=e.pointerId;lastPointerX=cameraDownX=e.clientX;lastPointerY=cameraDownY=e.clientY;cameraMoved=false;
+ if(cameraPointer!==null)return;
+ e.preventDefault();cameraPointer=e.pointerId;lastPointerX=cameraDownX=e.clientX;lastPointerY=cameraDownY=e.clientY;cameraMoved=false;
  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
 });
 canvas.addEventListener('pointermove',e=>{
  if(cameraPointer!==e.pointerId)return;
- const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
+ e.preventDefault();const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
  if(Math.abs(e.clientX-cameraDownX)+Math.abs(e.clientY-cameraDownY)>9)cameraMoved=true;
- camera.rotationOffset+=dx*.32;camera.heightOffset=clamp(camera.heightOffset-dy*.025,3.1,8.4);
+ camera.rotationOffset=((camera.rotationOffset+dx*.32)%360+360)%360;
+ cameraUserHeight=clamp(cameraUserHeight-dy*.025,3.1,8.4);camera.heightOffset=clamp(cameraUserHeight+cameraTerrainLift,3.1,10.5);
 });
 canvas.addEventListener('pointerup',e=>{
  if(cameraPointer!==e.pointerId)return;cameraPointer=null;
@@ -722,8 +756,8 @@ engine.runRenderLoop(()=>{
  const now=performance.now();
  if(now>nextQualityCheck){
   const fps=engine.getFps();
-  if(fps<28&&mobileScale<1.55){mobileScale=Math.min(1.55,mobileScale+.10);engine.setHardwareScalingLevel(mobileScale);}
-  else if(fps>52&&mobileScale>.92){mobileScale=Math.max(.92,mobileScale-.02);engine.setHardwareScalingLevel(mobileScale);}
+  if(fps<29&&qualityScale<1.62){qualityScale=Math.min(1.62,qualityScale+.08);applyRenderScale();}
+  else if(fps>54&&qualityScale>.98){qualityScale=Math.max(.98,qualityScale-.015);applyRenderScale();}
   nextQualityCheck=now+2600;
  }
 });
