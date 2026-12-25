@@ -77,3 +77,14 @@
 - [ ] Confirm road appearance, car alignment and frame rate in the live Android build.
 
 **Visual target:** this is a more deliberately authored procedural world, not yet Forza-level photorealism. True high-end realism still needs detailed environment assets, vehicle materials, high-quality PBR texture sets, terrain dressing and performance testing.
+
+
+## Bridge and start-area stabilization (2026-12-25)
+- [x] Defined the missing bridge material before the port pier meshes use it.
+- [x] Raised road sections over bays above sea level instead of following underwater terrain heights.
+- [x] Added support piers beneath spline-road sections that cross deep water.
+- [x] Aligned road markings, guardrails and road-side lamps to elevated bridge decks.
+- [x] Moved the player's starting position onto the dry coastal loop and aligned the vehicle heading to the route.
+- [x] Rechecked both inline JavaScript blocks for syntax errors.
+- [ ] Confirm the new road and bridge geometry visually on the target Android browser.
+
