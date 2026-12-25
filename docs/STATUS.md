@@ -37,3 +37,15 @@
 - [ ] Further tune vehicle collisions, suspension, road grip and distant detail streaming.
 
 **Important:** the project is still a procedural prototype. The procedural textures and models are generated at runtime; this upgrade does not add downloaded high-resolution vehicle or environment assets.
+
+
+## Supplied vehicle + world polish (2026-12-25)
+- [x] Prepared the supplied blue sedan GLB as a compact mobile asset (about 201 KB; original about 1.5 MB).
+- [x] Added automatic Babylon GLB import from `assets/overdrive-car.glb`, keeping the procedural vehicle as a fallback.
+- [x] Added sidewalks, highway edge lines, shrubs and additional road details.
+- [x] Fixed roadside decoration initialization to avoid referencing the random generator before setup.
+- [ ] Upload the optimized GLB to `assets/overdrive-car.glb` so the supplied car becomes active.
+- [ ] Verify the model's forward direction and ground clearance in the live scene.
+- [ ] Verify frame rate and memory use on the target Android phone.
+
+**Asset note:** the compact file retains the supplied mesh and texture, uses reduced texture resolution and compact index/UV buffers. The GLB is not yet stored in the repository; the procedural car remains visible until it is added.
