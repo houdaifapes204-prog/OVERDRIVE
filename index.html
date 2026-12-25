@@ -70,7 +70,7 @@ for(let i=0;i<p.length;i+=3){
 }
 island.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);
 let normals=[];BABYLON.VertexData.ComputeNormals(p,island.getIndices(),normals);island.setVerticesData(BABYLON.VertexBuffer.NormalKind,normals);
-island.setVerticesData(BABYLON.VertexBuffer.ColorKind,terrainColors,false,4);grass.useVertexColors=true;island.material=grass;
+island.setVerticesData(BABYLON.VertexBuffer.ColorKind,terrainColors,false,4);grass.useVertexColors=true;island.material=grass;island.receiveShadows=true;
 // Stable seeded world generation is declared before every procedural prop uses it.
 
 const roadZones=[],buildingColliders=[];
@@ -392,7 +392,7 @@ scene.onBeforeRenderObservable.add(()=>{
  hudTimer+=dt;if(hudTimer>.12){const area=Math.abs(car.position.x)>90?'CITY DISTRICT':Math.abs(car.position.z)>150?'GREEN HIGHLANDS':'COASTAL HIGHWAY';document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);document.getElementById('gear').textContent=speed<-.5?'R':speed>.5?'D':'N';document.getElementById('area').textContent=area;document.getElementById('bottomArea').textContent='◉ '+area;if(document.getElementById('map').classList.contains('open'))drawWorldMap();hudTimer=0}
 });
 document.getElementById('start').addEventListener('click',()=>document.getElementById('intro').classList.add('hide'));
-document.getElementById('mapToggle').addEventListener('click',()=>document.getElementById('map').classList.toggle('open'));
+
 const mapCanvas=document.getElementById('mapCanvas'),mc=mapCanvas.getContext('2d');
 const mapX=x=>250+x*.45,mapY=z=>160-z*.25;
 const mapRoads=[
