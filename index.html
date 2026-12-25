@@ -176,7 +176,7 @@ camera.lockedTarget=chassis;
 (async()=>{
  try{
   await new Promise((resolve,reject)=>{
-   if(BABYLON.GLTF2 && BABYLON.SceneLoader && BABYLON.SceneLoader.IsPluginForExtensionAvailable(".glb")){resolve();return;}
+   if(BABYLON.GLTF2){resolve();return;}
    const plugin=document.createElement("script");
    plugin.src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js";
    plugin.onload=resolve;plugin.onerror=()=>reject(new Error("GLB loader library failed to load"));
