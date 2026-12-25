@@ -13,10 +13,13 @@ Open [the game](https://houdaifapes204-prog.github.io/OVERDRIVE/) after GitHub P
 A large procedural coastal region with bays, waterfront districts, a central high-rise skyline, winding spline-based coastal roads, curved downtown streets, marked road shoulders, sidewalks and guardrails, supported bridge decks across bays, a mountain spine, forest belt, beaches, commercial harbor and airport runway/terminal area. District visibility is distance-based to reduce distant draw load.
 
 ## Supplied vehicle
-The user's blue sedan model is stored at `assets/sample.glb` and is loaded automatically through Babylon.js GLB support. If the model cannot load, a procedural fallback vehicle remains available.
+The uploaded `assets/sample.glb` is retained in the repository as an archive. The active vehicle is a CC0 modern-sedan GLB loaded from a public CDN, scaled from its imported bounds to a 4.45m body length and aligned to the road. If the CDN/model loader is unavailable, the procedural fallback vehicle remains available. A CC0 passenger-airliner model is also loaded for the airport and sky traffic, with a low-poly aircraft fallback.
+
+## Visual and performance systems
+The environment includes a procedural sky dome, sun halo, image-based lighting, textured water/grass/sand/asphalt, instanced meadow grass and coastal palms, shoreline rocks, and an expanded airport with terminal, control tower, hangar, runway lights and aircraft. Render resolution adapts to measured frame rate. Current district and vegetation visibility use distance/forward culling, not full memory-unloading chunks.
 
 ## Not finished yet
-True chunk loading/unloading, vehicle collisions, refined handling, save data and target-phone performance profiling remain pending. The world is procedural geometry, not photorealistic scanned terrain.
+True chunk loading/unloading, detailed authored city buildings, refined suspension/tyre physics, save data and target-phone performance profiling remain pending. The world is procedural geometry, not photorealistic scanned terrain.
 
 ## Project principles
 - Mobile-first; target test device: Condor NOVA 60i (Android 13, 6 GB RAM).
