@@ -577,13 +577,14 @@ const isOnRoadAt=(x,z)=>{
 const driveGroundAt=(x,z)=>{
   let chosen=null,bestArea=Infinity;
   for(const r of querySpatial(roadGrid,x,z,42)){
-   if(!Number.isFinite(r.surfaceY))continue;
    const dx=x-r.x,dz=z-r.z,across=dx*Math.cos(r.r)-dz*Math.sin(r.r),along=dx*Math.sin(r.r)+dz*Math.cos(r.r);
    if(Math.abs(across)<r.w*.5+2.2&&Math.abs(along)<r.d*.5+2.2){
     const area=r.w*r.d;if(area<bestArea){bestArea=area;chosen=r;}
    }
   }
-  return chosen?chosen.surfaceY-.21:roadLevelAt(x,z);
+  if(!chosen)return roadLevelAt(x,z);
+  const roadSurface=Number.isFinite(chosen.surfaceY)?chosen.surfaceY:roadLevelAt(x,z)+.19;
+  return roadSurface-.21;
 };
 const carFootprintSamples=[[0,0],[-1.04,-2.12],[1.04,-2.12],[-1.04,2.12],[1.04,2.12],[0,-2.12],[0,2.12],[-1.04,0],[1.04,0]];
 const safeGroundAt=(x,z,onRoad,angle)=>{
