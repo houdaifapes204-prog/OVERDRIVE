@@ -46,10 +46,42 @@ const mat=(n,c)=>{let m=new BABYLON.StandardMaterial(n,scene);m.diffuseColor=BAB
 const grass=mat('grass','#ffffff'),sand=mat('sand','#ffffff'),asphalt=mat('asphalt','#ffffff'),line=mat('lines','#f0eee3'),sea=mat('sea','#2e8495'),concrete=mat('concrete','#7d8582'),glass=mat('glass','#6f9ca7'),tire=mat('rubber','#171b1c'),dark=mat('dark','#17242b'),amber=mat('amber','#e8a12a'),treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('rock','#777b75');
 const bridgeMat=mat('bridge-concrete','#777f80');bridgeMat.specularColor=new BABYLON.Color3(.18,.18,.17);
 const noiseTexture=(name,baseColor,scale,seed)=>{const tex=new BABYLON.DynamicTexture(name,{width:256,height:256},scene,false),ctx=tex.getContext();ctx.fillStyle=baseColor;ctx.fillRect(0,0,256,256);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};for(let i=0;i<5200;i++){const v=Math.floor(35+rnd()*90);ctx.fillStyle=`rgba(${v},${v},${v},${.045+rnd()*.12})`;ctx.fillRect(rnd()*256,rnd()*256,1+rnd()*3,1+rnd()*3)}tex.update(false);tex.wrapU=BABYLON.Texture.WRAP_ADDRESSMODE;tex.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;tex.uScale=scale;tex.vScale=scale;return tex;};
-grass.diffuseTexture=noiseTexture('grass-grain','#65764a',10,41);sand.diffuseTexture=noiseTexture('sand-grain','#bdaa7b',8,77);asphalt.diffuseTexture=noiseTexture('asphalt-grain','#303438',5,99);asphalt.specularColor=new BABYLON.Color3(.035,.035,.035);asphalt.specularPower=18;sand.specularColor=new BABYLON.Color3(.08,.07,.05);sea.specularColor=new BABYLON.Color3(.36,.52,.58);sea.specularPower=96;grass.specularColor=new BABYLON.Color3(.045,.05,.035);
+grass.diffuseTexture=noiseTexture('grass-grain','#65764a',10,41);sand.diffuseTexture=noiseTexture('sand-grain','#bdaa7b',8,77);asphalt.diffuseTexture=noiseTexture('asphalt-grain','#303438',5,99);asphalt.specularColor=new BABYLON.Color3(.035,.035,.035);asphalt.specularPower=18;sand.specularColor=new BABYLON.Color3(.08,.07,.05);sea.specularColor=new BABYLON.Color3(.62,.72,.78);sea.specularPower=128;sea.diffuseColor=new BABYLON.Color3(.58,.78,.82);sea.alpha=.97;sea.backFaceCulling=false;
+const waterBump=noiseTexture('water-normal-detail','#808080',14,271);sea.bumpTexture=waterBump;waterBump.level=.22;
+grass.bumpTexture=noiseTexture('grass-surface-bump','#808080',9,351);grass.bumpTexture.level=.12;
+sand.bumpTexture=noiseTexture('sand-surface-bump','#808080',12,461);sand.bumpTexture.level=.18;
+asphalt.bumpTexture=noiseTexture('asphalt-surface-bump','#808080',8,571);asphalt.bumpTexture.level=.14;
+grass.specularColor=new BABYLON.Color3(.045,.05,.035);
 
-scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.00042;scene.fogColor=new BABYLON.Color3(.48,.68,.76);
-let ocean=BABYLON.MeshBuilder.CreateGround('ocean',{width:2600,height:2200,subdivisions:2},scene);ocean.position.y=-2.9;ocean.material=sea;
+scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.00034;scene.fogColor=new BABYLON.Color3(.58,.73,.79);
+// Procedural Mediterranean sky dome with a soft sun halo and layered cloud bands.
+const skyTexture=new BABYLON.DynamicTexture('overdrive-sky-texture',{width:1024,height:512},scene,false);
+const skyCtx=skyTexture.getContext();
+const skyGradient=skyCtx.createLinearGradient(0,0,0,512);
+skyGradient.addColorStop(0,'#3978ad');skyGradient.addColorStop(.36,'#78afd0');skyGradient.addColorStop(.72,'#c0d6d9');skyGradient.addColorStop(1,'#e2d8c4');
+skyCtx.fillStyle=skyGradient;skyCtx.fillRect(0,0,1024,512);
+const sunGlow=skyCtx.createRadialGradient(760,142,4,760,142,150);
+sunGlow.addColorStop(0,'rgba(255,246,218,.95)');sunGlow.addColorStop(.18,'rgba(255,231,184,.38)');sunGlow.addColorStop(1,'rgba(255,232,195,0)');
+skyCtx.fillStyle=sunGlow;skyCtx.fillRect(590,0,340,300);
+let cloudSeed=317;const cloudRand=()=>{cloudSeed=(cloudSeed*1664525+1013904223)>>>0;return cloudSeed/4294967296;};
+for(let layer=0;layer<3;layer++){
+ for(let i=0;i<38;i++){
+  const cx=cloudRand()*1024,cy=90+layer*74+cloudRand()*58,rx=24+cloudRand()*58,ry=5+cloudRand()*13;
+  const cg=skyCtx.createRadialGradient(cx,cy,1,cx,cy,rx);
+  cg.addColorStop(0,'rgba(255,255,255,.19)');cg.addColorStop(.55,'rgba(247,250,248,.105)');cg.addColorStop(1,'rgba(255,255,255,0)');
+  skyCtx.fillStyle=cg;skyCtx.beginPath();skyCtx.ellipse(cx,cy,rx,ry,cloudRand()*.15,0,Math.PI*2);skyCtx.fill();
+ }
+}
+skyTexture.update(false);
+const skyMaterial=new BABYLON.StandardMaterial('overdrive-sky-material',scene);
+skyMaterial.diffuseTexture=skyTexture;skyMaterial.emissiveTexture=skyTexture;skyMaterial.disableLighting=true;
+skyMaterial.backFaceCulling=false;skyMaterial.specularColor=new BABYLON.Color3(0,0,0);skyMaterial.emissiveColor=new BABYLON.Color3(1,1,1);
+const skyDome=BABYLON.MeshBuilder.CreateSphere('overdrive-sky-dome',{diameter:3600,segments:24,sideOrientation:BABYLON.Mesh.BACKSIDE},scene);
+skyDome.material=skyMaterial;skyDome.infiniteDistance=true;skyDome.isPickable=false;
+const sunDisc=BABYLON.MeshBuilder.CreateSphere('soft-sun-disc',{diameter:28,segments:16},scene);
+sunDisc.position.set(720,420,-620);const sunDiscMat=new BABYLON.StandardMaterial('sun-disc-material',scene);
+sunDiscMat.emissiveColor=new BABYLON.Color3(1,.84,.58);sunDiscMat.disableLighting=true;sunDiscMat.specularColor=new BABYLON.Color3(0,0,0);sunDisc.material=sunDiscMat;sunDisc.isPickable=false;
+let ocean=BABYLON.MeshBuilder.CreateGround('ocean',{width:2600,height:2200,subdivisions:2},scene);ocean.position.y=-2.9;ocean.material=sea;ocean.isPickable=false;
 const ellipse=(x,z,cx,cz,rx,rz)=>1-Math.sqrt(((x-cx)/rx)**2+((z-cz)/rz)**2);
 const landScore=(x,z)=>Math.max(ellipse(x,z,0,0,455,330),ellipse(x,z,300,145,350,250),ellipse(x,z,-90,340,300,205),ellipse(x,z,25,-365,360,175),ellipse(x,z,-420,-145,205,180),ellipse(x,z,445,-225,190,185));
 const bayScore=(x,z)=>Math.max(ellipse(x,z,-175,5,145,205),ellipse(x,z,80,-190,138,112),ellipse(x,z,265,-72,170,92),ellipse(x,z,55,245,112,78));
