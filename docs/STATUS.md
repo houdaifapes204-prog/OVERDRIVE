@@ -202,3 +202,11 @@
 - [ ] Verify no building overlap, terrain sinking, airport runway height mismatch, or FPS regression on the Condor NOVA 60i.
 
 **Limitations:** City, caravan, shore and airport details are procedural meshes. The new flat terrain pads reduce mismatches but do not replace a full rigid-body collision system or device testing.
+
+
+## Final surface alignment and presentation check (2026-12-25)
+- [x] Give the city and airport terrain pads distinct surface colors instead of inheriting the low-elevation beach sand color.
+- [x] Lower road centre dashes onto the actual road surface so they no longer appear to float above the asphalt.
+- [x] Raise runway threshold markings above the runway mesh so they remain visible.
+- [x] Use the runway, taxiway and apron top heights for vehicle ride height rather than a generic terrain height.
+- [ ] Confirm final appearance and vehicle contact on the physical test phone.
