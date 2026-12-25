@@ -524,9 +524,10 @@ for(let i=0;i<32;i++){
  const size=.45+rand()*1.45;rock.position.set(x,terrainHeightAt(x,z)+size*.42,z);
  rock.scaling.set(size*1.25,size*.62,size);rock.rotation.set(rand()*.3,rand()*Math.PI,rand()*.22);
 }
-const port=BABYLON.MeshBuilder.CreateBox('commercial-port-apron',{width:155,height:.5,depth:100},scene);port.position.set(260,.15,-175);port.material=concrete;
-for(let i=0;i<7;i++){let dock=BABYLON.MeshBuilder.CreateBox('container-pier',{width:10,height:.8,depth:65},scene);dock.position.set(205+i*18,.45,-230);dock.material=bridgeMat}
-for(let i=0;i<24;i++){let box=BABYLON.MeshBuilder.CreateBox('shipping-container',{width:10,height:5,depth:22},scene);box.position.set(215+(i%6)*18,3,-160+Math.floor(i/6)*24);box.material=facades[i%facades.length]}
+const portChunk=makeChunk('chunk-commercial-port',260,-175,255);
+const port=BABYLON.MeshBuilder.CreateBox('commercial-port-apron',{width:155,height:.5,depth:100},scene);port.position.set(260,.15,-175);port.material=concrete;attach(port,portChunk);
+for(let i=0;i<7;i++){let dock=BABYLON.MeshBuilder.CreateBox('container-pier',{width:10,height:.8,depth:65},scene);dock.position.set(205+i*18,.45,-230);dock.material=bridgeMat;attach(dock,portChunk)}
+for(let i=0;i<24;i++){let box=BABYLON.MeshBuilder.CreateBox('shipping-container',{width:10,height:5,depth:22},scene);box.position.set(215+(i%6)*18,3,-160+Math.floor(i/6)*24);box.material=facades[i%facades.length];attach(box,portChunk)}
 const runway=BABYLON.MeshBuilder.CreateBox('airport-runway',{width:70,height:.35,depth:310},scene);runway.position.set(445,.58,-330);runway.material=asphalt;attach(runway,airportChunk);
 roadZones.push({x:445,z:-330,w:70,d:310,r:0,surfaceY:.755});
 for(let z=-475;z<-185;z+=24){let stripe=BABYLON.MeshBuilder.CreateBox('runway-marking',{width:1.2,height:.05,depth:12},scene);stripe.position.set(445,.79,z);stripe.material=line;attach(stripe,airportChunk)}
