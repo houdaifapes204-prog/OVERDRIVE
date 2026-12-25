@@ -511,7 +511,7 @@ const safeGroundAt=(x,z,onRoad,angle)=>{
  }
  return true;
 };
-const car=new BABYLON.TransformNode('player-car',scene);car.scaling.setAll(1.07);car.position.set(35,roadLevelAt(35,-350)+.20,-350);
+const car=new BABYLON.TransformNode('player-car',scene);car.scaling.setAll(1.07);car.position.set(-35,roadLevelAt(-35,-55)+.22,-55);
 const paint=new BABYLON.StandardMaterial('metallic-orange-paint',scene);paint.diffuseColor=new BABYLON.Color3(.92,.31,.055);paint.specularColor=new BABYLON.Color3(.95,.72,.48);paint.specularPower=110;
 const chrome=mat('wheel-alloy','#aab4b8');chrome.specularColor=new BABYLON.Color3(.9,.9,.9);chrome.specularPower=120;
 const rubber=mat('tire-rubber','#111416');rubber.specularColor=new BABYLON.Color3(.06,.06,.06);
@@ -660,7 +660,8 @@ document.querySelectorAll('[data-key]').forEach(b=>{
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)));
 });
 let cameraBaseRadius=14,cameraUserHeight=5.4,cameraSafeRadius=14,cameraTerrainLift=0,cameraProbeClock=0;
-let speed=0,steer=0,yaw=1.18,last=performance.now(),hudTimer=0,cullClock=0;
+let speed=0,steer=0,yaw=Math.PI*.5,last=performance.now(),hudTimer=0,cullClock=0;
+car.position.set(-35,roadLevelAt(-35,-55)+.22,-55);
 let lastSafe={x:car.position.x,z:car.position.z};
 const recoverButton=document.getElementById('recoverCar');
 if(recoverButton)recoverButton.addEventListener('click',()=>{
