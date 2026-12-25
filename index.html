@@ -51,7 +51,19 @@ let nextQualityCheck=performance.now()+1300,nextPerfUpdate=performance.now()+900
 const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.52,.69,.78,1);scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=1.04;scene.imageProcessingConfiguration.contrast=1.08;scene.skipPointerMovePicking=true;
 const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,6,-16),scene);scene.activeCamera=camera;camera.radius=14;camera.heightOffset=5.4;camera.rotationOffset=180;camera.cameraAcceleration=.065;camera.maxCameraSpeed=12;camera.lowerRadiusLimit=8;camera.upperRadiusLimit=21;camera.fov=.82;
 const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.92;hemi.groundColor=new BABYLON.Color3(.42,.46,.34);const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.12;sun.shadowMinZ=1;sun.shadowMaxZ=260;
-const shadowGen=new BABYLON.ShadowGenerator(512,sun);shadowGen.usePercentageCloserFiltering=false;shadowGen.bias=.001;shadowGen.normalBias=.025;scene.shadowsEnabled=true;
+const shadowGen=new BABYLON.ShadowGenerator(1024,sun);shadowGen.usePercentageCloserFiltering=true;shadowGen.filteringQuality=BABYLON.ShadowGenerator.QUALITY_LOW;shadowGen.bias=.0007;shadowGen.normalBias=.018;scene.shadowsEnabled=true;
+// Modern mobile-friendly post-processing: anti-aliasing plus restrained highlight bloom.
+let visualPipeline=null;
+try{
+ visualPipeline=new BABYLON.DefaultRenderingPipeline('overdrive-cinematic-pipeline',true,scene,[camera]);
+ visualPipeline.fxaaEnabled=true;
+ visualPipeline.bloomEnabled=true;
+ visualPipeline.bloomThreshold=.82;
+ visualPipeline.bloomWeight=.13;
+ visualPipeline.bloomKernel=48;
+ visualPipeline.bloomScale=.5;
+ visualPipeline.imageProcessingEnabled=false;
+}catch(postError){console.warn('Post-processing unavailable; using clean forward rendering:',postError);}
 try{
  const studioEnv=BABYLON.CubeTexture.CreateFromPrefilteredData("https://assets.babylonjs.com/core/environments/environmentSpecular.env",scene);
  scene.environmentTexture=studioEnv;scene.environmentIntensity=.48;
@@ -576,7 +588,7 @@ const safeGroundAt=(x,z,onRoad,angle)=>{
  return true;
 };
 const car=new BABYLON.TransformNode('player-car',scene);car.scaling.setAll(1.07);car.position.set(-35,roadLevelAt(-35,-55)+.22,-55);
-const paint=new BABYLON.StandardMaterial('metallic-orange-paint',scene);paint.diffuseColor=new BABYLON.Color3(.92,.31,.055);paint.specularColor=new BABYLON.Color3(.95,.72,.48);paint.specularPower=110;
+const paint=new BABYLON.PBRMaterial('metallic-orange-paint',scene);paint.albedoColor=new BABYLON.Color3(.92,.31,.055);paint.metallic=.78;paint.roughness=.24;paint.environmentIntensity=1.05;paint.useRadianceOverAlpha=true;paint.useSpecularOverAlpha=true;paint.clearCoat.isEnabled=true;paint.clearCoat.intensity=.72;paint.clearCoat.roughness=.2;
 const chrome=mat('wheel-alloy','#aab4b8');chrome.specularColor=new BABYLON.Color3(.9,.9,.9);chrome.specularPower=120;
 const rubber=mat('tire-rubber','#111416');rubber.specularColor=new BABYLON.Color3(.06,.06,.06);
 const glassMat=mat('car-glass','#162f3a');glassMat.alpha=.9;glassMat.specularColor=new BABYLON.Color3(.65,.8,.88);glassMat.specularPower=140;
@@ -892,6 +904,7 @@ engine.runRenderLoop(()=>{
   if(fps<18&&qualityScale<2.45){qualityScale=Math.min(2.45,qualityScale+.20);applyRenderScale();}
   else if(fps<24&&qualityScale<2.3){qualityScale=Math.min(2.3,qualityScale+.12);applyRenderScale();}
   else if(fps>38&&qualityScale>baseQualityScale+.01){qualityScale=Math.max(baseQualityScale,qualityScale-.025);applyRenderScale();}
+  if(visualPipeline){const eco=qualityScale>=1.35;visualPipeline.bloomEnabled=!eco;visualPipeline.fxaaEnabled=true;}
   nextQualityCheck=now+1350;
  }
  if(now>nextPerfUpdate){
