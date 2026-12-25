@@ -49,3 +49,15 @@
 - [ ] Verify frame rate and memory use on the target Android phone.
 
 **Asset note:** the original user-supplied GLB and embedded texture are stored in the repository. The runtime loader now points to that exact file. The live visual result and model facing direction still require confirmation on the phone.
+
+
+## Latest playability and mobile pass
+- [x] Connected the exact uploaded model at `assets/sample.glb` (1.52 MB GLB with embedded texture).
+- [x] Positioned and scaled the GLB model to align with the existing car body height and follow camera.
+- [x] Kept the procedural car as a fallback if the GLB loader or asset fails.
+- [x] Improved high-DPI mobile render scaling to avoid excessive blur.
+- [x] Added simple building collision response.
+- [x] Added road-surface detection and extra off-road rolling resistance.
+- [x] Rechecked both inline JavaScript blocks; both parse cleanly.
+- [ ] Verify the uploaded model's facing direction and appearance in the live game.
+- [ ] Verify handling, collision behavior and frame rate on the user's Android phone.
