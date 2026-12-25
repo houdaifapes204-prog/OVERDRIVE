@@ -46,7 +46,7 @@ for(let i=0;i<p.length;i+=3){
 }
 island.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);
 let normals=[];BABYLON.VertexData.ComputeNormals(p,island.getIndices(),normals);island.setVerticesData(BABYLON.VertexBuffer.NormalKind,normals);
-island.setVerticesData(BABYLON.VertexBuffer.ColorKind,terrainColors,4);grass.useVertexColors=true;island.material=grass;
+island.setVerticesData(BABYLON.VertexBuffer.ColorKind,terrainColors,false,4);grass.useVertexColors=true;island.material=grass;
 const road=(n,x,z,w,d,r=0)=>{let m=BABYLON.MeshBuilder.CreateBox(n,{width:w,height:.18,depth:d},scene);m.position.set(x,.24,z);m.rotation.y=r;m.material=asphalt;return m};
 const seg=(n,x1,z1,x2,z2,w)=>{let dx=x2-x1,dz=z2-z1;return road(n,(x1+x2)/2,(z1+z2)/2,w,Math.hypot(dx,dz),Math.atan2(dx,dz))};
 const chunks=[];
