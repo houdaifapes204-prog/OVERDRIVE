@@ -6,7 +6,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#14252a;color:#f4f5f0;font-family:'IBM Plex Sans',sans-serif;touch-action:none}#renderCanvas{position:absolute;inset:0;width:100%;height:100%;outline:0;touch-action:none}.top{position:absolute;z-index:2;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 13px) 16px 12px;display:flex;align-items:center;background:linear-gradient(#071014c9,transparent)}.brand{margin-right:auto;display:flex;gap:10px;align-items:center}.mark{border:1px solid #ffb02e;color:#ffb02e;border-radius:8px;padding:3px 8px;font:800 22px 'Bricolage Grotesque'}.brand b{display:block;letter-spacing:.15em;font:800 14px 'Bricolage Grotesque'}.brand small,.status,.mapBtn,.hud small,.bottom{font:9px 'IBM Plex Mono';letter-spacing:.1em;color:#c0cfca}.brand small{color:#9baaa5}.status{margin-right:14px}.status i{display:inline-block;width:6px;height:6px;background:#70d7a0;border-radius:50%;margin-right:6px}.mapBtn{background:#111c20bb;color:white;border:1px solid #ffffff55;border-radius:7px;padding:10px}.hud{position:absolute;z-index:2;top:76px;left:14px;display:flex;align-items:center;gap:12px;padding:10px 12px;background:#091318c9;border:1px solid #ffffff35;border-radius:10px;backdrop-filter:blur(8px)}.hud small{display:block;font-size:8px}.speed{font:600 27px 'IBM Plex Mono'}.speed em{font-size:9px;color:#adbbb5;font-style:normal}.gear{font:600 20px 'IBM Plex Mono';color:#ffb02e;border-left:1px solid #ffffff35;padding-left:12px}.area{border-left:1px solid #ffffff35;padding-left:12px;max-width:112px}.area b{display:block;font:600 9px 'IBM Plex Mono';margin-top:4px}.intro{position:absolute;z-index:2;left:7%;top:32%;max-width:300px;text-shadow:0 2px 20px #000}.intro.hide{display:none}.eyebrow{font:10px 'IBM Plex Mono';letter-spacing:.2em;color:#ffc15a}.intro h1{font:800 clamp(50px,13vw,82px)/.82 'Bricolage Grotesque';letter-spacing:-.06em;margin:14px 0}.intro h1 span{color:#ffb02e}.intro p{font-size:12px;color:#e1e8e3}.start{pointer-events:auto;background:#ffb02e;border:0;border-radius:6px;padding:13px 18px;font:700 11px 'IBM Plex Mono';letter-spacing:.1em}.controls{position:absolute;z-index:3;bottom:calc(env(safe-area-inset-bottom) + 38px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.group{display:flex;gap:8px}.controls button{height:54px;min-width:55px;border:1px solid #ffffff55;border-radius:11px;background:#0a171cc9;color:white;font:700 12px 'IBM Plex Mono';touch-action:none}.controls .gas{min-width:112px;background:#ffb02e;color:#201707;border-color:#ffca70}.controls .brake{color:#ffc0b7}.bottom{position:absolute;z-index:2;bottom:calc(env(safe-area-inset-bottom) + 10px);left:15px;right:15px;display:flex;justify-content:space-between;font-size:8px;text-shadow:0 1px 5px #000}.map{display:none;position:absolute;z-index:5;right:12px;top:70px;width:min(280px,80vw);padding:12px;background:#091318ed;border:1px solid #ffffff44;border-radius:10px}.map.open{display:block}.map canvas{width:100%;height:auto;background:#276c79;border-radius:6px}.map p{font-size:10px;color:#b5c4be}
 @media(max-width:500px){.status{display:none}.intro{top:31%}.hud{top:70px}.controls{bottom:calc(env(safe-area-inset-bottom) + 32px)}.controls button{height:51px;min-width:51px}.controls .gas{min-width:104px}.bottom{font-size:7px}}
 </style></head><body>
-<canvas id="renderCanvas"></canvas><div id="renderError" class="renderError"></div><header class="top"><div class="brand"><span class="mark">O</span><div><b>OVERDRIVE</b><small>OPEN WORLD / EARLY ACCESS</small></div></div><div class="status"><i></i>3D LOADING</div><button class="mapBtn" id="mapToggle">▦ MAP</button></header>
+<canvas id="renderCanvas"></canvas><div id="renderError" class="renderError"></div><header class="top"><div class="brand"><span class="mark">O</span><div><b>OVERDRIVE</b><small>OPEN WORLD / EARLY ACCESS</small></div></div><div class="status"><i></i>3D WORLD ONLINE</div><button class="mapBtn" id="mapToggle">▦ MAP</button></header>
 <section class="hud"><div><small>VEHICLE SPEED</small><div class="speed"><span id="speed">0</span><em> KM/H</em></div></div><div class="gear" id="gear">N</div><div class="area"><small>LOCATION</small><b id="area">COASTAL HIGHWAY</b></div></section>
 <section class="intro" id="intro"><div class="eyebrow">THE WORLD IS YOURS</div><h1>DRIVE<br><span>BEYOND.</span></h1><p>A new open road. A world waiting to be explored.</p><button class="start" id="start">START ENGINE ↗</button></section>
 <div class="controls"><div class="group"><button data-key="a">◀</button><button data-key="d">▶</button></div><div class="group"><button class="brake" data-key="s">BRAKE</button><button class="gas" data-key="w">ACCELERATE ＋</button></div></div>
@@ -86,6 +86,13 @@ for(let x=-430;x<430;x+=18){let d=BABYLON.MeshBuilder.CreateBox('boulevard-lane-
 const bridgeMat=mat('bridge-concrete','#777e7e');
 const bridge=(name,x1,z1,x2,z2,w)=>{let m=seg(name,x1,z1,x2,z2,w);m.position.y=.55;m.material=bridgeMat;for(let t=.18;t<.95;t+=.25){let px=x1+(x2-x1)*t,pz=z1+(z2-z1)*t,pier=BABYLON.MeshBuilder.CreateBox('bridge-pier',{width:2.2,height:8,depth:2.2},scene);pier.position.set(px,-3.4,pz);pier.material=concrete}};
 bridge('west-bay-bridge',-300,-5,-85,-125,18);bridge('inner-harbor-bridge',30,-215,230,-120,17);bridge('east-harbor-bridge',210,-110,410,-40,16);
+const sidewalkMat=mat('sidewalk-stone','#898b83'),curbMat=mat('curb-edge','#b9b6a8'),roadPaint=mat('road-paint','#ddd9c8');
+const sidewalkStrip=(name,x,z,w,d,rot=0)=>{const p=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:.22,depth:d},scene);p.position.set(x,.48,z);p.rotation.y=rot;p.material=sidewalkMat;return p;};
+for(let x=-260;x<=260;x+=65){sidewalkStrip('city-sidewalk-north',x,18,7,310);sidewalkStrip('city-sidewalk-south',x,-35,7,310);}
+for(let z=-145;z<=160;z+=62){sidewalkStrip('city-sidewalk-east',310,z,7,7);sidewalkStrip('city-sidewalk-west',-310,z,7,7);}
+for(let z=-395;z<=395;z+=12){for(const side of [-1,1]){const edge=BABYLON.MeshBuilder.CreateBox('highway-edge-line',{width:.16,height:.035,depth:5.4},scene);edge.position.set(side*9.7,.69,z);edge.material=roadPaint;}}
+for(let x=-410;x<=410;x+=16){const edge=BABYLON.MeshBuilder.CreateBox('boulevard-edge-line',{width:5.4,height:.035,depth:.16},scene);edge.position.set(x,.69,-18);edge.material=roadPaint;}
+for(let i=0;i<48;i++){const x=-470+rand()*940,z=-260+rand()*520;if(Math.abs(x)<285&&Math.abs(z)<205)continue;if(landScore(x,z)<.04||bayScore(x,z)>.03)continue;const shrub=BABYLON.MeshBuilder.CreateSphere('roadside-shrub',{diameter:1.6+rand()*1.8,segments:6},scene);shrub.position.set(x,.5,z);shrub.scaling.y=.55;shrub.material=treeMat;}
 const lampMetal=mat('lamp-metal','#303b40'),lampGlow=mat('lamp-glow','#ffe1a2');lampGlow.emissiveColor=new BABYLON.Color3(.75,.55,.25);lampGlow.disableLighting=true;
 for(let z=-330;z<=330;z+=110){for(const side of [-1,1]){const x=side*14,pole=BABYLON.MeshBuilder.CreateCylinder('street-lamp-pole',{height:7.2,diameter:.16,tessellation:8},scene);pole.position.set(x,4.15,z);pole.material=lampMetal;const arm=BABYLON.MeshBuilder.CreateBox('street-lamp-arm',{width:2.1,height:.12,depth:.12},scene);arm.position.set(x-side*.85,7.55,z);arm.material=lampMetal;const bulb=BABYLON.MeshBuilder.CreateSphere('street-lamp-bulb',{diameter:.34,segments:8},scene);bulb.position.set(x-side*1.75,7.42,z);bulb.material=lampGlow;}}
 let seed=9173,rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
@@ -165,6 +172,32 @@ for(const x of [-1.13,1.13])for(const z of [-1.48,1.48]){
 }
 const underShadow=BABYLON.MeshBuilder.CreateDisc('soft-car-contact-shadow',{radius:1.75,tessellation:24},scene);underShadow.parent=car;underShadow.rotation.x=Math.PI/2;underShadow.position.y=-.015;underShadow.scaling.set(1,.48,1.75);const shadowMat=new BABYLON.StandardMaterial('car-shadow-mat',scene);shadowMat.diffuseColor=new BABYLON.Color3(.025,.03,.035);shadowMat.alpha=.22;shadowMat.disableLighting=true;shadowMat.backFaceCulling=false;underShadow.material=shadowMat;
 camera.lockedTarget=chassis;
+// Load the supplied detailed blue sedan model when the optimized GLB is placed in assets/.
+(async()=>{
+ try{
+  await new Promise((resolve,reject)=>{
+   if(BABYLON.GLTF2 && BABYLON.SceneLoader && BABYLON.SceneLoader.IsPluginForExtensionAvailable(".glb")){resolve();return;}
+   const plugin=document.createElement("script");
+   plugin.src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js";
+   plugin.onload=resolve;plugin.onerror=()=>reject(new Error("GLB loader library failed to load"));
+   document.head.appendChild(plugin);
+  });
+  const loaded=await BABYLON.SceneLoader.ImportMeshAsync(null,"./assets/","overdrive-car.glb",scene);
+  const fallbackMeshes=car.getChildMeshes(false).slice();
+  const fallbackNodes=car.getChildTransformNodes(false).slice();
+  const roots=(loaded.rootNodes&&loaded.rootNodes.length)?loaded.rootNodes:loaded.meshes.filter(m=>!m.parent);
+  if(!roots.length)throw new Error("GLB loaded without a root node");
+  roots.forEach(root=>{root.parent=car;root.scaling.scaleInPlace(4.5);});
+  fallbackMeshes.forEach(m=>m.setEnabled(false));
+  fallbackNodes.forEach(n=>n.setEnabled(false));
+  const target=loaded.meshes.find(m=>m.getTotalVertices&&m.getTotalVertices()>0);
+  if(target)camera.lockedTarget=target;
+  const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>CAR MODEL READY';
+  console.info("OVERDRIVE supplied GLB vehicle loaded",loaded);
+ }catch(err){
+  console.warn("Optional supplied vehicle GLB not loaded; retaining procedural fallback:",err);
+ }
+})();
 const keys=new Set();function setKey(k,on){on?keys.add(k):keys.delete(k)}
 globalThis.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){e.preventDefault();setKey(k,true)}});globalThis.addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}setKey(k,true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
