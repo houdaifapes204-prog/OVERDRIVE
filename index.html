@@ -13,7 +13,7 @@
 <div class="map" id="map"><b>WORLD MAP</b><canvas id="mapCanvas" width="500" height="320"></canvas><p>Island region · Prototype map layout.</p></div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script><script>
 (()=>{
-const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});
+const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio*.72));
 const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.48,.68,.76,1);
 const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,5,-12),scene);scene.activeCamera=camera;camera.radius=12;camera.heightOffset=4.2;camera.rotationOffset=180;camera.cameraAcceleration=.06;camera.maxCameraSpeed=12;camera.lowerRadiusLimit=7;camera.upperRadiusLimit=18;
 const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.82;const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.35;
@@ -66,8 +66,8 @@ bridge('west-bay-bridge',-300,-5,-85,-125,18);bridge('inner-harbor-bridge',30,-2
 let seed=9173,rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const facades=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a','#656e70'].map((c,i)=>mat('city-facade-'+i,c));
 const roof=mat('roof-concrete','#454d50'),window=mat('tower-glass','#42616b'),towerMats=['#53666b','#6e7d7d','#8a9690','#596d75'].map((c,i)=>mat('tower-'+i,c));
-const building=(root,x,z,w,d,h,idx)=>{let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){for(let k=1;k<4;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-window-band',{width:w+.035,height:.38,depth:d+.035},scene);band.position.set(x,h*k/4,z);band.material=window;attach(band,root)}}};
-for(let x=-180;x<=180;x+=25)for(let z=-145;z<=145;z+=25){
+const building=(root,x,z,w,d,h,idx)=>{let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){for(let k=1;k<2;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-window-band',{width:w+.035,height:.38,depth:d+.035},scene);band.position.set(x,h*k/4,z);band.material=window;attach(band,root)}}};
+for(let x=-180;x<=180;x+=28)for(let z=-145;z<=145;z+=30){
  if(Math.abs(x)<18||Math.abs(z+8)<16)continue;
  let core=Math.abs(x)<112&&Math.abs(z)<100;
  let w=core?10+rand()*9:10+rand()*12,d=10+rand()*11;
@@ -75,26 +75,26 @@ for(let x=-180;x<=180;x+=25)for(let z=-145;z<=145;z+=25){
  if(Math.abs(x)<55&&Math.abs(z)<55)h=48+rand()*68;
  building(downtown,x+(rand()-.5)*6,z+(rand()-.5)*6,w,d,h,Math.floor(rand()*7));
 }
-for(let i=0;i<130;i++){
+for(let i=0;i<90;i++){
  let x=-420+rand()*190,z=-285+rand()*520;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;if(Math.abs(x+330)<115&&Math.abs(z+110)<170)continue;
  let h=5+rand()*14;building(westTown,x,z,9+rand()*8,9+rand()*10,h,i);
 }
-for(let i=0;i<150;i++){
+for(let i=0;i<105;i++){
  let x=230+rand()*300,z=-30+rand()*380;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;if(Math.abs(x-350)<80&&Math.abs(z-140)<90)continue;
  let h=7+rand()*24;building(eastTown,x,z,9+rand()*12,9+rand()*12,h,i);
 }
-for(let i=0;i<95;i++){
+for(let i=0;i<60;i++){
  let x=-235+rand()*370,z=275+rand()*170;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;let h=5+rand()*16;building(northTown,x,z,10+rand()*11,10+rand()*12,h,i);
 }
 
-for(let i=0;i<330;i++){
+for(let i=0;i<190;i++){
  let x=-520+rand()*900,z=270+rand()*270;
  if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;
  if(Math.abs(x)<270&&z<365)continue;
  let trunk=BABYLON.MeshBuilder.CreateCylinder('forest-trunk',{height:3,diameter:.48},scene);trunk.position.set(x,1.5,z);trunk.material=trunkMat;attach(trunk,forestChunk);
  let crown=BABYLON.MeshBuilder.CreateCylinder('forest-crown',{height:7+rand()*5,diameterTop:0,diameterBottom:4+rand()*3,tessellation:5},scene);crown.position.set(x,5,z);crown.material=treeMat;attach(crown,forestChunk);
 }
-for(let i=0;i<48;i++){
+for(let i=0;i<38;i++){
  let x=-360+i*13,z=355+Math.sin(i*.31)*54,h=28+rand()*65;
  let peak=BABYLON.MeshBuilder.CreateCylinder('mountain-peak',{height:h,diameterTop:1.8,diameterBottom:25+rand()*24,tessellation:6},scene);peak.position.set(x,h*.43,z);peak.material=rockMat;attach(peak,forestChunk);
 }
