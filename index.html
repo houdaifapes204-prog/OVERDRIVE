@@ -473,6 +473,36 @@ let carModelLoaded=false;
 })();
 let flightAirliner=null;
 const aircraftTrafficChunk=makeChunk('chunk-aircraft-traffic',0,0,1200);
+const buildFallbackAirliner=(parent,name,scale=1)=>{
+ const root=new BABYLON.TransformNode(name,scene);root.parent=parent;root.scaling.setAll(scale);
+ const white=mat(name+'-paint','#e8e7df'),wingMat=mat(name+'-wing-paint','#e6e7e3'),navy=mat(name+'-tail-paint','#245078'),windowMat=mat(name+'-windows','#24475c'),metal=mat(name+'-engine-metal','#68737a'),darkWheel=mat(name+'-wheel-rubber','#202428');
+ const piece=(mesh,x,y,z,material)=>{mesh.parent=root;mesh.position.set(x,y,z);mesh.material=material;mesh.isPickable=false;return mesh;};
+ const body=piece(BABYLON.MeshBuilder.CreateCylinder(name+'-fuselage',{height:24,diameter:2.55,tessellation:14},scene),0,0,0,white);body.rotation.x=Math.PI/2;
+ const nose=piece(BABYLON.MeshBuilder.CreateCylinder(name+'-nose',{height:3.3,diameterTop:0,diameterBottom:2.5,tessellation:14},scene),0,0,13.3,white);nose.rotation.x=Math.PI/2;
+ const tailCone=piece(BABYLON.MeshBuilder.CreateCylinder(name+'-tail-cone',{height:2.2,diameterTop:1.3,diameterBottom:2.45,tessellation:14},scene),0,0,-13,white);tailCone.rotation.x=Math.PI/2;
+ piece(BABYLON.MeshBuilder.CreateBox(name+'-main-wing',{width:32,height:.48,depth:4.2},scene),0,-.1,-.6,wingMat);
+ piece(BABYLON.MeshBuilder.CreateBox(name+'-horizontal-tail',{width:10,height:.34,depth:2.4},scene),0,.6,-10.5,wingMat);
+ piece(BABYLON.MeshBuilder.CreateBox(name+'-vertical-tail',{width:.48,height:4.5,depth:3.1},scene),0,2.25,-10.5,navy);
+ for(const side of [-1,1]){
+  const engine=piece(BABYLON.MeshBuilder.CreateCylinder(name+'-turbofan',{height:4.6,diameter:2.1,tessellation:14},scene),side*7,-1.15,-1,metal);engine.rotation.x=Math.PI/2;
+  const intake=piece(BABYLON.MeshBuilder.CreateCylinder(name+'-engine-intake',{height:.08,diameter:1.72,tessellation:14},scene),side*7,-1.15,1.34,darkWheel);intake.rotation.x=Math.PI/2;
+  piece(BABYLON.MeshBuilder.CreateCylinder(name+'-landing-strut',{height:1.9,diameter:.16,tessellation:8},scene),side*3.2,-1.7,4.4,metal);
+  const wheel=piece(BABYLON.MeshBuilder.CreateCylinder(name+'-landing-wheel',{height:.34,diameter:1.0,tessellation:12},scene),side*3.2,-2.65,4.4,darkWheel);wheel.rotation.z=Math.PI/2;
+  piece(BABYLON.MeshBuilder.CreateBox(name+'-winglet',{width:.32,height:1.7,depth:2.1},scene),side*15.8,.75,-.6,navy);
+ }
+ for(let i=0;i<12;i++){
+  const z=8-i*1.42;
+  for(const side of [-1,1]){
+   const win=piece(BABYLON.MeshBuilder.CreateSphere(name+'-cabin-window',{diameter:.32,segments:6},scene),side*1.24,.46,z,windowMat);
+   win.scaling.set(.36,.62,.82);
+  }
+ }
+ return root;
+};
+const parkedAircraftFallback=buildFallbackAirliner(airportChunk,'parked-airliner-fallback',.98);
+parkedAircraftFallback.position.set(445,3.9,-330);parkedAircraftFallback.rotation.y=Math.PI;
+const skyAircraftFallback=buildFallbackAirliner(aircraftTrafficChunk,'sky-airliner-fallback',.45);
+skyAircraftFallback.position.set(0,110,0);
 (async()=>{
  try{
   await ensureGLTFLoader();
@@ -495,6 +525,7 @@ const aircraftTrafficChunk=makeChunk('chunk-aircraft-traffic',0,0,1200);
   meshes.forEach(m=>{m.computeWorldMatrix(true);shadowGen.addShadowCaster(m);});
   const clone=planeRoot.clone("airliner-in-sky",aircraftTrafficChunk);
   if(clone){clone.scaling.setAll(30/longest);clone.position.set(0,105,0);flightAirliner=clone;}
+  parkedAircraftFallback.setEnabled(false);skyAircraftFallback.setEnabled(false);
   const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>SEDAN + AIRLINER ASSETS READY';
   console.info("OVERDRIVE CC0 passenger airliner loaded at real-world scale",rawSize);
  }catch(err){
@@ -528,7 +559,7 @@ scene.onBeforeRenderObservable.add(()=>{
  car.position.y=groundY+Math.sin(now*.012)*.012*Math.min(1,Math.abs(speed)/12);
  car.rotation.z=-steer*Math.min(1,Math.abs(speed)/18)*.035;
  car.rotation.x=(brake? .018 : throttle? -.009 : 0)*Math.min(1,Math.abs(speed)/18);
- if(flightAirliner){const t=now*.00011;flightAirliner.position.x=160+Math.cos(t)*210;flightAirliner.position.z=115+Math.sin(t)*145;flightAirliner.position.y=105+Math.sin(t*1.7)*4;flightAirliner.rotation.y=Math.atan2(-210*Math.sin(t),145*Math.cos(t));}
+ const skyPlane=flightAirliner||skyAircraftFallback;const t=now*.00011;skyPlane.position.x=160+Math.cos(t)*210;skyPlane.position.z=115+Math.sin(t)*145;skyPlane.position.y=105+Math.sin(t*1.7)*4;skyPlane.rotation.y=Math.atan2(-210*Math.sin(t),145*Math.cos(t));
  waterBump.uOffset=(waterBump.uOffset+dt*.003)%1;waterBump.vOffset=(waterBump.vOffset-dt*.0017+1)%1;
  steeringPivots.forEach(p=>p.rotation.y=steer*.46);
  wheelMeshes.forEach(w=>w.rotation.x+=speed*dt*1.45);
