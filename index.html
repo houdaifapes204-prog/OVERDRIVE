@@ -19,24 +19,90 @@ const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,5,-12),scene
 const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.82;const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.35;
 const mat=(n,c)=>{let m=new BABYLON.StandardMaterial(n,scene);m.diffuseColor=BABYLON.Color3.FromHexString(c);m.specularColor=new BABYLON.Color3(.12,.12,.12);return m};
 const grass=mat('grass','#637d54'),sand=mat('sand','#c7b487'),asphalt=mat('asphalt','#30383b'),line=mat('lines','#e5e1ce'),sea=mat('sea','#2e8495'),concrete=mat('concrete','#7d8582'),glass=mat('glass','#6f9ca7'),tire=mat('rubber','#171b1c'),dark=mat('dark','#17242b'),amber=mat('amber','#e8a12a'),treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('rock','#777b75');
-let ocean=BABYLON.MeshBuilder.CreateGround('ocean',{width:1800,height:1800},scene);ocean.position.y=-2.8;ocean.material=sea;
-let island=BABYLON.MeshBuilder.CreateGround('island',{width:700,height:700,subdivisions:100},scene),p=island.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+
+scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.00042;scene.fogColor=new BABYLON.Color3(.48,.68,.76);
+let ocean=BABYLON.MeshBuilder.CreateGround('ocean',{width:2600,height:2200,subdivisions:2},scene);ocean.position.y=-2.9;ocean.material=sea;
+const ellipse=(x,z,cx,cz,rx,rz)=>1-Math.sqrt(((x-cx)/rx)**2+((z-cz)/rz)**2);
+let island=BABYLON.MeshBuilder.CreateGround('OVERDRIVE-coastland',{width:1500,height:1200,subdivisions:190},scene),p=island.getVerticesData(BABYLON.VertexBuffer.PositionKind);
 const hill=(x,z,cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2)*1.35);
-for(let i=0;i<p.length;i+=3){let x=p[i],z=p[i+2],d=Math.hypot(x*.94,z*1.04),coast=Math.max(0,Math.min(1,(326-d)/72)),ridge=hill(x,z,85,125,105,155,58)+hill(x,z,10,205,95,95,26)+hill(x,z,-210,45,105,125,22),low=2.2+1.1*Math.sin(x*.021)*Math.cos(z*.018)+.7*Math.sin((x+z)*.043);p[i+1]=Math.max(-2.4,coast*(low+ridge))}
-island.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);let normals=[];BABYLON.VertexData.ComputeNormals(p,island.getIndices(),normals);island.setVerticesData(BABYLON.VertexBuffer.NormalKind,normals);island.material=grass;
-const road=(n,x,z,w,d,r=0)=>{let m=BABYLON.MeshBuilder.CreateBox(n,{width:w,height:.2,depth:d},scene);m.position.set(x,.22,z);m.rotation.y=r;m.material=asphalt;return m},seg=(n,x1,z1,x2,z2,w)=>{let dx=x2-x1,dz=z2-z1;return road(n,(x1+x2)/2,(z1+z2)/2,w,Math.hypot(dx,dz),Math.atan2(dx,dz))};
-road('north-south',0,0,17,590);road('east-west',0,-15,570,16,Math.PI/2);seg('northwest',-8,-12,-205,-220,12);seg('mountain-pass',-8,35,105,255,11);seg('west-link',-5,5,-285,95,10);seg('east-link',8,-5,280,115,10);seg('south-bypass',-15,-15,170,-255,13);seg('airport-road',15,-18,245,-185,12);
-for(let i=0;i<26;i++){let a=-2.7+i*5.4/25,a2=a+5.4/25,r=278;seg('coast-road',Math.sin(a)*r,Math.cos(a)*r,Math.sin(a2)*r,Math.cos(a2)*r,9)}
-for(let z=-280;z<285;z+=16){let d=BABYLON.MeshBuilder.CreateBox('dash',{width:.24,height:.045,depth:6},scene);d.position.set(0,.34,z);d.material=line}
-for(let x=-275;x<280;x+=16){let d=BABYLON.MeshBuilder.CreateBox('dash',{width:6,height:.045,depth:.24},scene);d.position.set(x,.34,-15);d.material=line}
-let seed=9173,rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296},facades=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d'].map((c,i)=>mat('facade'+i,c)),roof=mat('roof','#454d50'),window=mat('window','#42616b');
-for(let x=-145;x<=150;x+=22)for(let z=-145;z<=145;z+=24){if(Math.abs(x)<19||Math.abs(z+15)<18)continue;let industrial=x>82&&z>55,suburban=x< -65&&z< -45,w=(industrial?15:8)+rand()*(industrial?9:8),d=9+rand()*10,h=industrial?7+rand()*9:suburban?4+rand()*5:10+rand()*34,b=BABYLON.MeshBuilder.CreateBox('building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2,z);b.material=facades[Math.floor(rand()*5)];let r=BABYLON.MeshBuilder.CreateBox('roof',{width:w*.88,height:.35,depth:d*.88},scene);r.position.set(x,h+.12,z);r.material=roof;if(h>18){let g=BABYLON.MeshBuilder.CreateBox('glass-band',{width:w+.025,height:.65,depth:d+.025},scene);g.position.set(x,h*.62,z);g.material=window}}
-for(let i=0;i<34;i++){let x=-245+rand()*490,z=-245+rand()*490;if(Math.abs(x)<175&&Math.abs(z)<175)continue;let h=4+rand()*5,b=BABYLON.MeshBuilder.CreateBox('house',{width:8+rand()*4,height:h,depth:8+rand()*4},scene);b.position.set(x,h/2,z);b.material=facades[i%5]}
-for(let i=0;i<230;i++){let a=rand()*Math.PI*2,r=185+rand()*112,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<32||Math.abs(z)<32)continue;let t=BABYLON.MeshBuilder.CreateCylinder('trunk',{height:2.7,diameter:.48},scene);t.position.set(x,1.35,z);t.material=trunkMat;let c=BABYLON.MeshBuilder.CreateCylinder('crown',{height:6+rand()*3,diameterTop:0,diameterBottom:3.6+rand()*2,tessellation:5},scene);c.position.set(x,4.3,z);c.material=treeMat}
-for(let i=0;i<32;i++){let x=-20+i*8.2,z=145+Math.sin(i*.39)*38,h=26+rand()*45,m=BABYLON.MeshBuilder.CreateCylinder('peak',{height:h,diameterTop:1.5,diameterBottom:27+rand()*17,tessellation:6},scene);m.position.set(x,h*.42,z);m.material=rockMat}
-for(let i=0;i<18;i++){let a=i*Math.PI/9,x=Math.sin(a)*292,z=Math.cos(a)*292,b=BABYLON.MeshBuilder.CreateDisc('beach',{radius:17,tessellation:16},scene);b.position.set(x,.12,z);b.scaling.set(1,.12,.55);b.rotation.y=-a;b.material=sand}
-let port=BABYLON.MeshBuilder.CreateBox('harbor',{width:90,height:.35,depth:55},scene);port.position.set(220,.1,185);port.material=concrete;for(let i=0;i<5;i++){let d=BABYLON.MeshBuilder.CreateBox('dock',{width:8,height:.8,depth:32},scene);d.position.set(190+i*15,.25,220);d.material=roof}
-const car=new BABYLON.TransformNode('player-car',scene);car.position.set(0,.5,-135);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const terrainColors=[];
+for(let i=0;i<p.length;i+=3){
+ let x=p[i],z=p[i+2];
+ let land=Math.max(ellipse(x,z,0,0,455,330),ellipse(x,z,300,145,350,250),ellipse(x,z,-90,340,300,205),ellipse(x,z,25,-365,360,175),ellipse(x,z,-420,-145,205,180),ellipse(x,z,445,-225,190,185));
+ let bays=Math.max(ellipse(x,z,-175,5,145,205),ellipse(x,z,80,-190,138,112),ellipse(x,z,265,-72,170,92),ellipse(x,z,55,245,112,78));
+ let edge=land-Math.max(0,bays)*1.55;
+ let shore=clamp((edge+.085)*5.2,0,1);
+ let urban= Math.exp(-((x/300)**2+(z/240)**2)*1.8);
+ let low=.16+.22*Math.sin(x*.012)*Math.cos(z*.014)+.08*Math.sin((x+z)*.031);
+ let mountains=hill(x,z,-95,365,210,135,112)+hill(x,z,110,390,205,145,158)+hill(x,z,320,295,150,155,92)+hill(x,z,-400,5,105,170,42);
+ let height=low*(1-urban*.8)+mountains;
+ p[i+1]=-5.2+shore*(5.35+height);
+ let h=p[i+1];
+ let c=h>34?new BABYLON.Color4(.43,.45,.43,1):h>12?new BABYLON.Color4(.37,.43,.34,1):h<.7?new BABYLON.Color4(.72,.68,.52,1):new BABYLON.Color4(.36,.48,.31,1);
+ terrainColors.push(c.r,c.g,c.b,c.a);
+}
+island.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);
+let normals=[];BABYLON.VertexData.ComputeNormals(p,island.getIndices(),normals);island.setVerticesData(BABYLON.VertexBuffer.NormalKind,normals);
+island.setVerticesData(BABYLON.VertexBuffer.ColorKind,terrainColors,4);grass.useVertexColors=true;island.material=grass;
+const road=(n,x,z,w,d,r=0)=>{let m=BABYLON.MeshBuilder.CreateBox(n,{width:w,height:.18,depth:d},scene);m.position.set(x,.24,z);m.rotation.y=r;m.material=asphalt;return m};
+const seg=(n,x1,z1,x2,z2,w)=>{let dx=x2-x1,dz=z2-z1;return road(n,(x1+x2)/2,(z1+z2)/2,w,Math.hypot(dx,dz),Math.atan2(dx,dz))};
+const chunks=[];
+const makeChunk=(name,x,z,range)=>{let root=new BABYLON.TransformNode(name,scene);chunks.push({root,x,z,range,enabled:true});return root};
+const downtown=makeChunk('chunk-central-metropolis',0,0,650),westTown=makeChunk('chunk-west-waterfront',-330,-115,470),eastTown=makeChunk('chunk-east-peninsula',350,135,500),northTown=makeChunk('chunk-north-coast',-80,370,460),airportChunk=makeChunk('chunk-airport',420,-265,470),forestChunk=makeChunk('chunk-highland-forest',-100,400,520);
+const attach=(mesh,root)=>{mesh.parent=root;return mesh};
+road('central-north-south-arterial',0,0,21,825);road('central-east-west-arterial',0,-8,890,19,Math.PI/2);
+seg('northwest-expressway',-5,5,-355,300,17);seg('eastern-coastal-expressway',25,8,440,190,16);seg('southern-bypass',-25,-20,340,-390,17);seg('western-coast-road',-40,-10,-420,-130,13);seg('mountain-pass-road',-60,90,115,440,12);
+for(let i=0;i<54;i++){let a=-Math.PI*.94+i*(Math.PI*1.88/53),x=405*Math.cos(a),z=295*Math.sin(a);let a2=a+Math.PI*1.88/53;seg('outer-coastal-route',x,z,405*Math.cos(a2),295*Math.sin(a2),11)}
+for(let x=-300;x<=300;x+=66){if(Math.abs(x)<30)continue;road('city-grid-street',x,0,7,360); }
+for(let z=-170;z<=190;z+=62){if(Math.abs(z+8)<26)continue;road('city-grid-avenue',0,z,590,7,Math.PI/2)}
+for(let z=-405;z<405;z+=18){let d=BABYLON.MeshBuilder.CreateBox('highway-lane-dash',{width:.28,height:.05,depth:7},scene);d.position.set(0,.36,z);d.material=line}
+for(let x=-430;x<430;x+=18){let d=BABYLON.MeshBuilder.CreateBox('boulevard-lane-dash',{width:7,height:.05,depth:.28},scene);d.position.set(x,.36,-8);d.material=line}
+const bridgeMat=mat('bridge-concrete','#777e7e');
+const bridge=(name,x1,z1,x2,z2,w)=>{let m=seg(name,x1,z1,x2,z2,w);m.position.y=.55;m.material=bridgeMat;for(let t=.18;t<.95;t+=.25){let px=x1+(x2-x1)*t,pz=z1+(z2-z1)*t,pier=BABYLON.MeshBuilder.CreateBox('bridge-pier',{width:2.2,height:8,depth:2.2},scene);pier.position.set(px,-3.4,pz);pier.material=concrete}};
+bridge('west-bay-bridge',-300,-5,-85,-125,18);bridge('inner-harbor-bridge',30,-215,230,-120,17);bridge('east-harbor-bridge',210,-110,410,-40,16);
+let seed=9173,rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const facades=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a','#656e70'].map((c,i)=>mat('city-facade-'+i,c));
+const roof=mat('roof-concrete','#454d50'),window=mat('tower-glass','#42616b'),towerMats=['#53666b','#6e7d7d','#8a9690','#596d75'].map((c,i)=>mat('tower-'+i,c));
+const building=(root,x,z,w,d,h,idx)=>{let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){for(let k=1;k<4;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-window-band',{width:w+.035,height:.38,depth:d+.035},scene);band.position.set(x,h*k/4,z);band.material=window;attach(band,root)}}};
+for(let x=-180;x<=180;x+=25)for(let z=-145;z<=145;z+=25){
+ if(Math.abs(x)<18||Math.abs(z+8)<16)continue;
+ let core=Math.abs(x)<112&&Math.abs(z)<100;
+ let w=core?10+rand()*9:10+rand()*12,d=10+rand()*11;
+ let h=core?28+rand()*78:8+rand()*25;
+ if(Math.abs(x)<55&&Math.abs(z)<55)h=48+rand()*68;
+ building(downtown,x+(rand()-.5)*6,z+(rand()-.5)*6,w,d,h,Math.floor(rand()*7));
+}
+for(let i=0;i<130;i++){
+ let x=-420+rand()*190,z=-285+rand()*520;if(Math.abs(x+330)<115&&Math.abs(z+110)<170)continue;
+ let h=5+rand()*14;building(westTown,x,z,9+rand()*8,9+rand()*10,h,i);
+}
+for(let i=0;i<150;i++){
+ let x=230+rand()*300,z=-30+rand()*380;if(Math.abs(x-350)<80&&Math.abs(z-140)<90)continue;
+ let h=7+rand()*24;building(eastTown,x,z,9+rand()*12,9+rand()*12,h,i);
+}
+for(let i=0;i<95;i++){
+ let x=-235+rand()*370,z=275+rand()*170,h=5+rand()*16;building(northTown,x,z,10+rand()*11,10+rand()*12,h,i);
+}
+const treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('mountain-rock','#777b75');
+for(let i=0;i<330;i++){
+ let x=-520+rand()*900,z=270+rand()*270;
+ if(Math.abs(x)<270&&z<365)continue;
+ let trunk=BABYLON.MeshBuilder.CreateCylinder('forest-trunk',{height:3,diameter:.48},scene);trunk.position.set(x,1.5,z);trunk.material=trunkMat;attach(trunk,forestChunk);
+ let crown=BABYLON.MeshBuilder.CreateCylinder('forest-crown',{height:7+rand()*5,diameterTop:0,diameterBottom:4+rand()*3,tessellation:5},scene);crown.position.set(x,5,z);crown.material=treeMat;attach(crown,forestChunk);
+}
+for(let i=0;i<48;i++){
+ let x=-360+i*13,z=355+Math.sin(i*.31)*54,h=28+rand()*65;
+ let peak=BABYLON.MeshBuilder.CreateCylinder('mountain-peak',{height:h,diameterTop:1.8,diameterBottom:25+rand()*24,tessellation:6},scene);peak.position.set(x,h*.43,z);peak.material=rockMat;attach(peak,forestChunk);
+}
+for(let i=0;i<34;i++){let a=i*Math.PI/17,x=418*Math.cos(a),z=310*Math.sin(a),b=BABYLON.MeshBuilder.CreateDisc('sandy-cove',{radius:12+rand()*10,tessellation:18},scene);b.position.set(x,.08,z);b.scaling.set(1,.12,.62);b.rotation.y=-a;b.material=sand}
+const port=BABYLON.MeshBuilder.CreateBox('commercial-port-apron',{width:155,height:.5,depth:100},scene);port.position.set(260,.15,-175);port.material=concrete;
+for(let i=0;i<7;i++){let dock=BABYLON.MeshBuilder.CreateBox('container-pier',{width:10,height:.8,depth:65},scene);dock.position.set(205+i*18,.45,-230);dock.material=bridgeMat}
+for(let i=0;i<34;i++){let box=BABYLON.MeshBuilder.CreateBox('shipping-container',{width:10,height:5,depth:22},scene);box.position.set(215+(i%6)*18,3,-160+Math.floor(i/6)*24);box.material=facades[i%facades.length]}
+const runway=BABYLON.MeshBuilder.CreateBox('airport-runway',{width:70,height:.35,depth:310},scene);runway.position.set(445,.22,-330);runway.material=asphalt;attach(runway,airportChunk);
+for(let z=-475;z<-185;z+=24){let stripe=BABYLON.MeshBuilder.CreateBox('runway-marking',{width:1.2,height:.05,depth:12},scene);stripe.position.set(445,.42,z);stripe.material=line;attach(stripe,airportChunk)}
+const terminal=BABYLON.MeshBuilder.CreateBox('airport-terminal',{width:100,height:12,depth:32},scene);terminal.position.set(445,6, -145);terminal.material=facades[2];attach(terminal,airportChunk);
+const car=new BABYLON.TransformNode('player-car',scene);car.position.set(0,.5,-280);
 const body=BABYLON.MeshBuilder.CreateBox('body',{width:2.25,height:.72,depth:4.5},scene);body.parent=car;body.position.y=.45;body.material=amber;
 const cabin=BABYLON.MeshBuilder.CreateBox('cabin',{width:1.72,height:.72,depth:2.05},scene);cabin.parent=car;cabin.position.set(0,1.12,-.25);cabin.material=glass;
 const hood=BABYLON.MeshBuilder.CreateBox('hood',{width:2.1,height:.12,depth:1.1},scene);hood.parent=car;hood.position.set(0,.86,1.35);hood.material=dark;
@@ -46,7 +112,7 @@ const keys=new Set();function setKey(k,on){on?keys.add(k):keys.delete(k)}
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){e.preventDefault();setKey(k,true)}});window.addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
 let speed=0,steer=0,yaw=0,last=performance.now(),hudTimer=0;
-scene.onBeforeRenderObservable.add(()=>{let now=performance.now(),dt=Math.min(.04,(now-last)/1000);last=now;let throttle=keys.has('w')||keys.has('arrowup'),brake=keys.has('s')||keys.has('arrowdown'),left=keys.has('a')||keys.has('arrowleft'),right=keys.has('d')||keys.has('arrowright');if(throttle)speed=Math.min(48,speed+17*dt);else speed*=Math.pow(.982,dt*60);if(brake)speed=Math.max(-7,speed-30*dt);steer+=(Number(right)-Number(left)-steer)*Math.min(1,dt*7);yaw+=steer*speed*.006*dt*60;car.rotation.y=yaw;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;car.position.y=.5+Math.sin(now*.008)*.018*Math.min(1,Math.abs(speed)/10);wheels.forEach(w=>w.rotation.x+=speed*dt*1.6);hudTimer+=dt;if(hudTimer>.12){let area=Math.abs(car.position.x)>90?'CITY DISTRICT':Math.abs(car.position.z)>150?'GREEN HIGHLANDS':'COASTAL HIGHWAY';document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);document.getElementById('gear').textContent=speed<-.5?'R':speed>.5?'D':'N';document.getElementById('area').textContent=area;document.getElementById('bottomArea').textContent='◉ '+area;hudTimer=0}});
+scene.onBeforeRenderObservable.add(()=>{for(const c of chunks){const active=Math.hypot(car.position.x-c.x,car.position.z-c.z)<c.range;if(active!==c.enabled){c.root.setEnabled(active);c.enabled=active}}let now=performance.now(),dt=Math.min(.04,(now-last)/1000);last=now;let throttle=keys.has('w')||keys.has('arrowup'),brake=keys.has('s')||keys.has('arrowdown'),left=keys.has('a')||keys.has('arrowleft'),right=keys.has('d')||keys.has('arrowright');if(throttle)speed=Math.min(48,speed+17*dt);else speed*=Math.pow(.982,dt*60);if(brake)speed=Math.max(-7,speed-30*dt);steer+=(Number(right)-Number(left)-steer)*Math.min(1,dt*7);yaw+=steer*speed*.006*dt*60;car.rotation.y=yaw;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;car.position.y=.5+Math.sin(now*.008)*.018*Math.min(1,Math.abs(speed)/10);wheels.forEach(w=>w.rotation.x+=speed*dt*1.6);hudTimer+=dt;if(hudTimer>.12){let area=Math.abs(car.position.x)>90?'CITY DISTRICT':Math.abs(car.position.z)>150?'GREEN HIGHLANDS':'COASTAL HIGHWAY';document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);document.getElementById('gear').textContent=speed<-.5?'R':speed>.5?'D':'N';document.getElementById('area').textContent=area;document.getElementById('bottomArea').textContent='◉ '+area;hudTimer=0}});
 document.getElementById('start').addEventListener('click',()=>document.getElementById('intro').classList.add('hide'));
 document.getElementById('mapToggle').addEventListener('click',()=>document.getElementById('map').classList.toggle('open'));
 let mc=document.getElementById('mapCanvas').getContext('2d');mc.fillStyle='#276c79';mc.fillRect(0,0,500,320);mc.fillStyle='#687c53';mc.beginPath();mc.moveTo(95,20);mc.lineTo(365,15);mc.lineTo(450,105);mc.lineTo(410,265);mc.lineTo(290,305);mc.lineTo(85,255);mc.lineTo(45,120);mc.closePath();mc.fill();mc.strokeStyle='#ddd3ad';mc.lineWidth=8;mc.beginPath();mc.moveTo(250,20);mc.lineTo(250,300);mc.moveTo(50,155);mc.lineTo(450,155);mc.stroke();mc.fillStyle='#ffb02e';mc.beginPath();mc.arc(250,200,8,0,Math.PI*2);mc.fill();mc.fillStyle='white';mc.font='14px monospace';mc.fillText('CITY',270,190);mc.fillText('HIGHLANDS',105,80);
