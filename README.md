@@ -12,8 +12,11 @@ Open [the game](https://houdaifapes204-prog.github.io/OVERDRIVE/) after GitHub P
 ## Current world prototype
 A large procedural coastal region with bays, waterfront districts, a central high-rise skyline, low-rise neighborhoods, winding roads, bay bridges, a mountain spine, forest belt, beaches, commercial harbor and airport runway/terminal area. District visibility is distance-based to reduce distant draw load.
 
+## Supplied vehicle
+The user's blue sedan model is stored at `assets/sample.glb` and is loaded automatically through Babylon.js GLB support. If the model cannot load, a procedural fallback vehicle remains available.
+
 ## Not finished yet
-True chunk loading/unloading, vehicle collisions, refined handling, detailed 3D assets, save data and target-phone performance profiling remain pending. The world is procedural geometry, not photorealistic scanned terrain.
+True chunk loading/unloading, vehicle collisions, refined handling, save data and target-phone performance profiling remain pending. The world is procedural geometry, not photorealistic scanned terrain.
 
 ## Project principles
 - Mobile-first; target test device: Condor NOVA 60i (Android 13, 6 GB RAM).
