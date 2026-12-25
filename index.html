@@ -35,11 +35,13 @@ globalThis.__babylonReady.then(()=>{
 try{
 (()=>{
 const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});engine.setHardwareScalingLevel(Math.max(1,globalThis.devicePixelRatio*.72));
-const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.48,.68,.76,1);
-const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,5,-12),scene);scene.activeCamera=camera;camera.radius=12;camera.heightOffset=4.2;camera.rotationOffset=180;camera.cameraAcceleration=.06;camera.maxCameraSpeed=12;camera.lowerRadiusLimit=7;camera.upperRadiusLimit=18;
-const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.82;const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.35;
+const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.52,.69,.78,1);scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=1.08;scene.imageProcessingConfiguration.contrast=1.18;scene.skipPointerMovePicking=true;
+const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,6,-16),scene);scene.activeCamera=camera;camera.radius=16;camera.heightOffset=6.3;camera.rotationOffset=180;camera.cameraAcceleration=.035;camera.maxCameraSpeed=9;camera.lowerRadiusLimit=11;camera.upperRadiusLimit=23;
+const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.58;hemi.groundColor=new BABYLON.Color3(.22,.25,.20);const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.65;sun.shadowMinZ=1;sun.shadowMaxZ=420;
 const mat=(n,c)=>{let m=new BABYLON.StandardMaterial(n,scene);m.diffuseColor=BABYLON.Color3.FromHexString(c);m.specularColor=new BABYLON.Color3(.12,.12,.12);return m};
-const grass=mat('grass','#637d54'),sand=mat('sand','#c7b487'),asphalt=mat('asphalt','#30383b'),line=mat('lines','#e5e1ce'),sea=mat('sea','#2e8495'),concrete=mat('concrete','#7d8582'),glass=mat('glass','#6f9ca7'),tire=mat('rubber','#171b1c'),dark=mat('dark','#17242b'),amber=mat('amber','#e8a12a'),treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('rock','#777b75');
+const grass=mat('grass','#ffffff'),sand=mat('sand','#ffffff'),asphalt=mat('asphalt','#ffffff'),line=mat('lines','#f0eee3'),sea=mat('sea','#2e8495'),concrete=mat('concrete','#7d8582'),glass=mat('glass','#6f9ca7'),tire=mat('rubber','#171b1c'),dark=mat('dark','#17242b'),amber=mat('amber','#e8a12a'),treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('rock','#777b75');
+const noiseTexture=(name,baseColor,scale,seed)=>{const tex=new BABYLON.DynamicTexture(name,{width:256,height:256},scene,false),ctx=tex.getContext();ctx.fillStyle=baseColor;ctx.fillRect(0,0,256,256);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};for(let i=0;i<5200;i++){const v=Math.floor(35+rnd()*90);ctx.fillStyle=`rgba(${v},${v},${v},${.045+rnd()*.12})`;ctx.fillRect(rnd()*256,rnd()*256,1+rnd()*3,1+rnd()*3)}tex.update(false);tex.wrapU=BABYLON.Texture.WRAP_ADDRESSMODE;tex.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;tex.uScale=scale;tex.vScale=scale;return tex;};
+grass.diffuseTexture=noiseTexture('grass-grain','#65764a',10,41);sand.diffuseTexture=noiseTexture('sand-grain','#bdaa7b',8,77);asphalt.diffuseTexture=noiseTexture('asphalt-grain','#303438',5,99);asphalt.specularColor=new BABYLON.Color3(.035,.035,.035);asphalt.specularPower=18;sand.specularColor=new BABYLON.Color3(.08,.07,.05);sea.specularColor=new BABYLON.Color3(.36,.52,.58);sea.specularPower=96;grass.specularColor=new BABYLON.Color3(.045,.05,.035);
 
 scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.00042;scene.fogColor=new BABYLON.Color3(.48,.68,.76);
 let ocean=BABYLON.MeshBuilder.CreateGround('ocean',{width:2600,height:2200,subdivisions:2},scene);ocean.position.y=-2.9;ocean.material=sea;
@@ -68,7 +70,7 @@ for(let i=0;i<p.length;i+=3){
 island.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);
 let normals=[];BABYLON.VertexData.ComputeNormals(p,island.getIndices(),normals);island.setVerticesData(BABYLON.VertexBuffer.NormalKind,normals);
 island.setVerticesData(BABYLON.VertexBuffer.ColorKind,terrainColors,false,4);grass.useVertexColors=true;island.material=grass;
-const road=(n,x,z,w,d,r=0)=>{let m=BABYLON.MeshBuilder.CreateBox(n,{width:w,height:.18,depth:d},scene);m.position.set(x,.24,z);m.rotation.y=r;m.material=asphalt;return m};
+const road=(n,x,z,w,d,r=0)=>{let m=BABYLON.MeshBuilder.CreateBox(n,{width:w,height:.18,depth:d},scene);m.position.set(x,.55,z);m.rotation.y=r;m.material=asphalt;return m};
 const seg=(n,x1,z1,x2,z2,w)=>{let dx=x2-x1,dz=z2-z1;return road(n,(x1+x2)/2,(z1+z2)/2,w,Math.hypot(dx,dz),Math.atan2(dx,dz))};
 const chunks=[];
 const makeChunk=(name,x,z,range)=>{let root=new BABYLON.TransformNode(name,scene);chunks.push({root,x,z,range,enabled:true});return root};
@@ -79,14 +81,20 @@ seg('northwest-expressway',-5,5,-355,300,17);seg('eastern-coastal-expressway',25
 for(let i=0;i<54;i++){let a=-Math.PI*.94+i*(Math.PI*1.88/53),x=405*Math.cos(a),z=295*Math.sin(a);let a2=a+Math.PI*1.88/53;seg('outer-coastal-route',x,z,405*Math.cos(a2),295*Math.sin(a2),11)}
 for(let x=-300;x<=300;x+=66){if(Math.abs(x)<30)continue;road('city-grid-street',x,0,7,360); }
 for(let z=-170;z<=190;z+=62){if(Math.abs(z+8)<26)continue;road('city-grid-avenue',0,z,590,7,Math.PI/2)}
-for(let z=-405;z<405;z+=18){let d=BABYLON.MeshBuilder.CreateBox('highway-lane-dash',{width:.28,height:.05,depth:7},scene);d.position.set(0,.36,z);d.material=line}
-for(let x=-430;x<430;x+=18){let d=BABYLON.MeshBuilder.CreateBox('boulevard-lane-dash',{width:7,height:.05,depth:.28},scene);d.position.set(x,.36,-8);d.material=line}
+for(let z=-405;z<405;z+=18){let d=BABYLON.MeshBuilder.CreateBox('highway-lane-dash',{width:.28,height:.05,depth:7},scene);d.position.set(0,.68,z);d.material=line}
+for(let x=-430;x<430;x+=18){let d=BABYLON.MeshBuilder.CreateBox('boulevard-lane-dash',{width:7,height:.05,depth:.28},scene);d.position.set(x,.68,-8);d.material=line}
 const bridgeMat=mat('bridge-concrete','#777e7e');
 const bridge=(name,x1,z1,x2,z2,w)=>{let m=seg(name,x1,z1,x2,z2,w);m.position.y=.55;m.material=bridgeMat;for(let t=.18;t<.95;t+=.25){let px=x1+(x2-x1)*t,pz=z1+(z2-z1)*t,pier=BABYLON.MeshBuilder.CreateBox('bridge-pier',{width:2.2,height:8,depth:2.2},scene);pier.position.set(px,-3.4,pz);pier.material=concrete}};
 bridge('west-bay-bridge',-300,-5,-85,-125,18);bridge('inner-harbor-bridge',30,-215,230,-120,17);bridge('east-harbor-bridge',210,-110,410,-40,16);
+const lampMetal=mat('lamp-metal','#303b40'),lampGlow=mat('lamp-glow','#ffe1a2');lampGlow.emissiveColor=new BABYLON.Color3(.75,.55,.25);lampGlow.disableLighting=true;
+for(let z=-330;z<=330;z+=110){for(const side of [-1,1]){const x=side*14,pole=BABYLON.MeshBuilder.CreateCylinder('street-lamp-pole',{height:7.2,diameter:.16,tessellation:8},scene);pole.position.set(x,4.15,z);pole.material=lampMetal;const arm=BABYLON.MeshBuilder.CreateBox('street-lamp-arm',{width:2.1,height:.12,depth:.12},scene);arm.position.set(x-side*.85,7.55,z);arm.material=lampMetal;const bulb=BABYLON.MeshBuilder.CreateSphere('street-lamp-bulb',{diameter:.34,segments:8},scene);bulb.position.set(x-side*1.75,7.42,z);bulb.material=lampGlow;}}
 let seed=9173,rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const facades=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a','#656e70'].map((c,i)=>mat('city-facade-'+i,c));
 const roof=mat('roof-concrete','#454d50'),towerMats=['#53666b','#6e7d7d','#8a9690','#596d75'].map((c,i)=>mat('tower-'+i,c)),towerGlass=mat('tower-glass','#42616b');
+const facadePalette=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a','#656e70'];
+const makeFacadeTexture=(name,base,seed)=>{const tex=new BABYLON.DynamicTexture(name,{width:256,height:256},scene,false),ctx=tex.getContext();ctx.fillStyle=base;ctx.fillRect(0,0,256,256);let k=seed;const rnd=()=>{k=(k*1664525+1013904223)>>>0;return k/4294967296};ctx.fillStyle='rgba(20,29,34,.34)';for(let y=10;y<250;y+=28){for(let x=9;x<250;x+=25){const w=12+rnd()*5,h=12+rnd()*6;ctx.fillRect(x,y,w,h);ctx.fillStyle=`rgba(${80+Math.floor(rnd()*55)},${126+Math.floor(rnd()*55)},${143+Math.floor(rnd()*52)},.62)`;ctx.fillRect(x+2,y+2,w-4,h-4);ctx.fillStyle='rgba(20,29,34,.34)';}}ctx.fillStyle='rgba(255,255,255,.08)';for(let y=0;y<256;y+=64)ctx.fillRect(0,y,256,2);tex.update(false);return tex;};
+const facadeTextures=facades.map((m,i)=>{m.diffuseTexture=makeFacadeTexture('facade-windows-'+i,facadePalette[i],i*31+7);m.diffuseColor=new BABYLON.Color3(1,1,1);m.specularColor=new BABYLON.Color3(.12,.14,.16);m.specularPower=28;return m.diffuseTexture;});
+towerMats.forEach((m,i)=>{m.diffuseTexture=makeFacadeTexture('tower-windows-'+i,['#43565e','#53666b','#64767a','#465b66'][i],i*71+17);m.diffuseColor=new BABYLON.Color3(1,1,1);m.specularColor=new BABYLON.Color3(.2,.24,.27);m.specularPower=48;});
 const building=(root,x,z,w,d,h,idx)=>{let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){for(let k=1;k<2;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-window-band',{width:w+.035,height:.38,depth:d+.035},scene);band.position.set(x,h*k/4,z);band.material=towerGlass;attach(band,root)}}};
 for(let x=-180;x<=180;x+=28)for(let z=-145;z<=145;z+=30){
  if(Math.abs(x)<18||Math.abs(z+8)<16)continue;
@@ -123,20 +131,63 @@ for(let i=0;i<34;i++){let a=i*Math.PI/17,x=418*Math.cos(a),z=310*Math.sin(a),b=B
 const port=BABYLON.MeshBuilder.CreateBox('commercial-port-apron',{width:155,height:.5,depth:100},scene);port.position.set(260,.15,-175);port.material=concrete;
 for(let i=0;i<7;i++){let dock=BABYLON.MeshBuilder.CreateBox('container-pier',{width:10,height:.8,depth:65},scene);dock.position.set(205+i*18,.45,-230);dock.material=bridgeMat}
 for(let i=0;i<34;i++){let box=BABYLON.MeshBuilder.CreateBox('shipping-container',{width:10,height:5,depth:22},scene);box.position.set(215+(i%6)*18,3,-160+Math.floor(i/6)*24);box.material=facades[i%facades.length]}
-const runway=BABYLON.MeshBuilder.CreateBox('airport-runway',{width:70,height:.35,depth:310},scene);runway.position.set(445,.22,-330);runway.material=asphalt;attach(runway,airportChunk);
-for(let z=-475;z<-185;z+=24){let stripe=BABYLON.MeshBuilder.CreateBox('runway-marking',{width:1.2,height:.05,depth:12},scene);stripe.position.set(445,.42,z);stripe.material=line;attach(stripe,airportChunk)}
+const runway=BABYLON.MeshBuilder.CreateBox('airport-runway',{width:70,height:.35,depth:310},scene);runway.position.set(445,.58,-330);runway.material=asphalt;attach(runway,airportChunk);
+for(let z=-475;z<-185;z+=24){let stripe=BABYLON.MeshBuilder.CreateBox('runway-marking',{width:1.2,height:.05,depth:12},scene);stripe.position.set(445,.72,z);stripe.material=line;attach(stripe,airportChunk)}
 const terminal=BABYLON.MeshBuilder.CreateBox('airport-terminal',{width:100,height:12,depth:32},scene);terminal.position.set(445,6, -145);terminal.material=facades[2];attach(terminal,airportChunk);
-const car=new BABYLON.TransformNode('player-car',scene);car.position.set(0,.5,-280);
-const body=BABYLON.MeshBuilder.CreateBox('body',{width:2.25,height:.72,depth:4.5},scene);body.parent=car;body.position.y=.45;body.material=amber;
-const cabin=BABYLON.MeshBuilder.CreateBox('cabin',{width:1.72,height:.72,depth:2.05},scene);cabin.parent=car;cabin.position.set(0,1.12,-.25);cabin.material=glass;
-const hood=BABYLON.MeshBuilder.CreateBox('hood',{width:2.1,height:.12,depth:1.1},scene);hood.parent=car;hood.position.set(0,.86,1.35);hood.material=dark;
-let wheels=[];for(let x of [-1.12,1.12])for(let z of [-1.45,1.48]){let w=BABYLON.MeshBuilder.CreateCylinder('wheel',{diameter:.82,height:.32,tessellation:16},scene);w.rotation.z=Math.PI/2;w.parent=car;w.position.set(x,.18,z);w.material=tire;wheels.push(w)}
-camera.lockedTarget=body;
+const car=new BABYLON.TransformNode('player-car',scene);car.position.set(0,.87,-280);
+const paint=new BABYLON.StandardMaterial('metallic-orange-paint',scene);paint.diffuseColor=new BABYLON.Color3(.92,.31,.055);paint.specularColor=new BABYLON.Color3(.95,.72,.48);paint.specularPower=110;
+const chrome=mat('wheel-alloy','#aab4b8');chrome.specularColor=new BABYLON.Color3(.9,.9,.9);chrome.specularPower=120;
+const rubber=mat('tire-rubber','#111416');rubber.specularColor=new BABYLON.Color3(.06,.06,.06);
+const glassMat=mat('car-glass','#162f3a');glassMat.alpha=.9;glassMat.specularColor=new BABYLON.Color3(.65,.8,.88);glassMat.specularPower=140;
+const lampWhite=mat('headlamp-emission','#e8f1e8');lampWhite.emissiveColor=new BABYLON.Color3(.95,.9,.72);lampWhite.disableLighting=true;
+const lampRed=mat('taillamp-emission','#9d1720');lampRed.emissiveColor=new BABYLON.Color3(.8,.025,.018);lampRed.disableLighting=true;
+const part=(name,w,h,d,x,y,z,material,parent=car)=>{const m=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.material=material;m.parent=parent;return m;};
+const chassis=part('car-main-body',2.22,.58,4.55,0,.48,0,paint);
+const frontHood=part('sculpted-hood',2.13,.28,1.48,0,.82,1.42,paint);
+const rearDeck=part('rear-deck',2.12,.25,.9,0,.78,-1.78,paint);
+const lowerSkirt=part('side-sill',2.28,.2,3.05,0,.28,-.05,dark);
+const cabin=part('glass-cabin',1.74,.72,2.02,0,1.13,-.23,glassMat);
+const roof=part('painted-roof',1.72,.13,1.15,0,1.53,-.27,paint);
+const windshield=part('front-windshield',1.55,.48,.07,0,1.2,.79,glassMat);windshield.rotation.x=-.28;
+const rearGlass=part('rear-window',1.52,.42,.07,0,1.19,-1.23,glassMat);rearGlass.rotation.x=.28;
+for(const side of [-1,1]){const frontWindow=part('side-window-front',.045,.43,.78,side*.89,1.17,.28,glassMat);frontWindow.rotation.z=side*.02;const backWindow=part('side-window-rear',.045,.43,.76,side*.89,1.17,-.53,glassMat);const mirror=part('wing-mirror',.24,.13,.22,side*1.03,1.18,.63,paint);}
+part('front-bumper',2.22,.2,.24,0,.31,2.28,dark);part('rear-bumper',2.2,.2,.24,0,.34,-2.29,dark);
+part('front-grille',.92,.26,.045,0,.48,2.405,dark);
+for(const side of [-1,1]){const head=part('headlamp',.48,.18,.06,side*.72,.72,2.34,lampWhite);const tail=part('tail-lamp',.48,.18,.06,side*.72,.72,-2.34,lampRed);part('front-air-intake',.36,.11,.045,side*.66,.39,2.42,dark);}
+const spoiler=part('rear-spoiler',1.55,.09,.24,0,1.03,-2.12,dark);
+const steeringPivots=[],wheelMeshes=[];
+for(const x of [-1.13,1.13])for(const z of [-1.48,1.48]){
+ const pivot=new BABYLON.TransformNode('wheel-steering-pivot',scene);pivot.parent=car;pivot.position.set(x,.18,z);if(z>0)steeringPivots.push(pivot);
+ const tyre=BABYLON.MeshBuilder.CreateCylinder('performance-tire',{diameter:.84,height:.34,tessellation:24},scene);tyre.rotation.z=Math.PI/2;tyre.parent=pivot;tyre.material=rubber;wheelMeshes.push(tyre);
+ const rim=BABYLON.MeshBuilder.CreateCylinder('alloy-rim',{diameter:.48,height:.36,tessellation:20},scene);rim.rotation.z=Math.PI/2;rim.parent=pivot;rim.material=chrome;
+ const hub=BABYLON.MeshBuilder.CreateCylinder('wheel-hub',{diameter:.16,height:.38,tessellation:16},scene);hub.rotation.z=Math.PI/2;hub.parent=pivot;hub.material=dark;
+ for(let lug=0;lug<5;lug++){const a=lug*Math.PI*2/5;const bolt=BABYLON.MeshBuilder.CreateSphere('wheel-bolt',{diameter:.045,segments:6},scene);bolt.parent=pivot;bolt.position.set(x>0?.19:-.19,Math.sin(a)*.15,Math.cos(a)*.15);bolt.material=chrome;}
+}
+const underShadow=BABYLON.MeshBuilder.CreateDisc('soft-car-contact-shadow',{radius:1.75,tessellation:24},scene);underShadow.parent=car;underShadow.rotation.x=Math.PI/2;underShadow.position.y=-.015;underShadow.scaling.set(1,.48,1.75);const shadowMat=new BABYLON.StandardMaterial('car-shadow-mat',scene);shadowMat.diffuseColor=new BABYLON.Color3(.025,.03,.035);shadowMat.alpha=.22;shadowMat.disableLighting=true;shadowMat.backFaceCulling=false;underShadow.material=shadowMat;
+camera.lockedTarget=chassis;
 const keys=new Set();function setKey(k,on){on?keys.add(k):keys.delete(k)}
 globalThis.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){e.preventDefault();setKey(k,true)}});globalThis.addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}setKey(k,true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
 let speed=0,steer=0,yaw=0,last=performance.now(),hudTimer=0;
-scene.onBeforeRenderObservable.add(()=>{for(const c of chunks){const active=Math.hypot(car.position.x-c.x,car.position.z-c.z)<c.range;if(active!==c.enabled){c.root.setEnabled(active);c.enabled=active}}let now=performance.now(),dt=Math.min(.04,(now-last)/1000);last=now;let throttle=keys.has('w')||keys.has('arrowup'),brake=keys.has('s')||keys.has('arrowdown'),left=keys.has('a')||keys.has('arrowleft'),right=keys.has('d')||keys.has('arrowright');if(throttle)speed=Math.min(48,speed+17*dt);else speed*=Math.pow(.982,dt*60);if(brake)speed=Math.max(-7,speed-30*dt);steer+=(Number(right)-Number(left)-steer)*Math.min(1,dt*7);yaw+=steer*speed*.006*dt*60;car.rotation.y=yaw;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;car.position.y=.5+Math.sin(now*.008)*.018*Math.min(1,Math.abs(speed)/10);wheels.forEach(w=>w.rotation.x+=speed*dt*1.6);hudTimer+=dt;if(hudTimer>.12){let area=Math.abs(car.position.x)>90?'CITY DISTRICT':Math.abs(car.position.z)>150?'GREEN HIGHLANDS':'COASTAL HIGHWAY';document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);document.getElementById('gear').textContent=speed<-.5?'R':speed>.5?'D':'N';document.getElementById('area').textContent=area;document.getElementById('bottomArea').textContent='◉ '+area;hudTimer=0}});
+scene.onBeforeRenderObservable.add(()=>{
+ for(const c of chunks){const active=Math.hypot(car.position.x-c.x,car.position.z-c.z)<c.range;if(active!==c.enabled){c.root.setEnabled(active);c.enabled=active}}
+ const now=performance.now(),dt=Math.min(.035,(now-last)/1000);last=now;
+ const throttle=keys.has('w')||keys.has('arrowup'),brake=keys.has('s')||keys.has('arrowdown'),left=keys.has('a')||keys.has('arrowleft'),right=keys.has('d')||keys.has('arrowright');
+ if(throttle)speed+= (speed<0?17:10.5)*dt;
+ if(brake){if(speed>0)speed=Math.max(0,speed-23*dt);else speed=Math.max(-9,speed-7*dt);}
+ if(!throttle&&!brake)speed*=Math.pow(.992,dt*60);
+ if(Math.abs(speed)<.12&&!throttle&&!brake)speed=0;
+ speed=Math.max(-9,Math.min(47,speed));
+ const steerInput=Number(right)-Number(left);steer+=(steerInput-steer)*Math.min(1,dt*5.8);
+ yaw+=(speed/2.78)*Math.tan(steer*.46)*dt;
+ car.rotation.y=yaw;
+ car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;
+ car.position.y=.87+Math.sin(now*.012)*.012*Math.min(1,Math.abs(speed)/12);
+ chassis.rotation.z=-steer*Math.min(1,Math.abs(speed)/18)*.045;
+ steeringPivots.forEach(p=>p.rotation.y=steer*.46);
+ wheelMeshes.forEach(w=>w.rotation.x+=speed*dt*1.45);
+ hudTimer+=dt;if(hudTimer>.12){const area=Math.abs(car.position.x)>90?'CITY DISTRICT':Math.abs(car.position.z)>150?'GREEN HIGHLANDS':'COASTAL HIGHWAY';document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);document.getElementById('gear').textContent=speed<-.5?'R':speed>.5?'D':'N';document.getElementById('area').textContent=area;document.getElementById('bottomArea').textContent='◉ '+area;hudTimer=0}
+});
 document.getElementById('start').addEventListener('click',()=>document.getElementById('intro').classList.add('hide'));
 document.getElementById('mapToggle').addEventListener('click',()=>document.getElementById('map').classList.toggle('open'));
 let mc=document.getElementById('mapCanvas').getContext('2d');mc.fillStyle='#276c79';mc.fillRect(0,0,500,320);mc.fillStyle='#71855b';mc.beginPath();mc.moveTo(115,22);mc.lineTo(290,12);mc.lineTo(390,42);mc.lineTo(460,115);mc.lineTo(425,235);mc.lineTo(335,288);mc.lineTo(210,273);mc.lineTo(140,310);mc.lineTo(55,245);mc.lineTo(25,145);mc.lineTo(70,70);mc.closePath();mc.fill();mc.fillStyle='#276c79';mc.beginPath();mc.ellipse(170,160,42,85,-.2,0,Math.PI*2);mc.ellipse(295,228,45,32,-.2,0,Math.PI*2);mc.ellipse(300,90,35,25,.1,0,Math.PI*2);mc.fill();mc.fillStyle='#647a50';mc.beginPath();mc.ellipse(75,245,40,28,-.4,0,Math.PI*2);mc.fill();mc.strokeStyle='#d2c6a3';mc.lineWidth=7;mc.beginPath();mc.moveTo(250,15);mc.lineTo(260,300);mc.moveTo(35,165);mc.lineTo(450,145);mc.moveTo(105,55);mc.lineTo(380,255);mc.stroke();mc.strokeStyle='#8c9280';mc.lineWidth=3;for(let x=175;x<335;x+=28){mc.beginPath();mc.moveTo(x,105);mc.lineTo(x,230);mc.stroke()}mc.fillStyle='#b5c58a';mc.beginPath();mc.moveTo(75,40);mc.lineTo(145,20);mc.lineTo(210,55);mc.lineTo(185,95);mc.lineTo(110,100);mc.closePath();mc.fill();mc.fillStyle='#ffb02e';mc.beginPath();mc.arc(250,190,7,0,Math.PI*2);mc.fill();mc.fillStyle='white';mc.font='bold 14px monospace';mc.fillText('METRO',270,180);mc.font='11px monospace';mc.fillText('PORT',305,255);mc.fillText('HIGHLANDS',80,55);
