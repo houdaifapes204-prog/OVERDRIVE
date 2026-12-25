@@ -1,20 +1,24 @@
 # OVERDRIVE development status
 
-## Prototype present
-- [x] Independent GitHub repository created.
-- [x] Standalone Babylon.js entry point at `/index.html`.
-- [x] Procedural island terrain, main roads and coastal road.
-- [x] City blocks, edge houses, forest, mountain ridge, beaches and harbor.
-- [x] Starter vehicle and third-person chase camera.
-- [x] Keyboard and touch controls.
-- [x] Speed/gear/location HUD and schematic map.
+## Coastal metropolis world update
+- [x] Large irregular coastal landmass with several bays and separated shoreline areas.
+- [x] Dense central skyline, waterfront districts, suburbs and low-rise neighborhoods.
+- [x] Winding coastal highway, city grid, expressway links and bay bridges.
+- [x] Mountain spine, forest belt, beaches, commercial harbor and runway/terminal area.
+- [x] Procedural map overlay updated to reflect the coastline and districts.
+- [x] Distance-based district visibility to avoid drawing every distant district at once.
+- [x] Reduced render resolution on high-density phone screens and trimmed object counts.
 
-## Remaining work
-- [ ] Verify GitHub Pages deployment.
-- [ ] Test on Condor NOVA 60i.
-- [ ] Add vehicle collision and improve handling.
-- [ ] Implement actual chunk streaming and distance-based LOD.
-- [ ] Expand the world into distinct city, suburbs, highway, mountain, forest, desert, beach, port and airport districts.
-- [ ] Add local save data and settings.
+## Playable systems
+- [x] Babylon.js 3D scene and chase camera.
+- [x] Starter vehicle, touch/keyboard steering, throttle and brake.
+- [x] Speed, gear and location HUD.
 
-**Truthful status:** this is an early playable prototype. A successful GitHub commit is not proof of phone compatibility or a completed open world.
+## Still required
+- [ ] Confirm the scene renders on the target Android browser after Pages redeploys.
+- [ ] Real chunk loading/unloading (current district visibility is culling, not full memory streaming).
+- [ ] Collision and improved vehicle physics.
+- [ ] Better road/terrain alignment and detailed building/vehicle models.
+- [ ] Performance profiling on Condor NOVA 60i.
+
+**Truthful status:** this is still an early game prototype. The new world is generated from procedural geometry; it is not a photorealistic scanned city, and it has not yet been verified on the target phone.
