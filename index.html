@@ -531,7 +531,7 @@ let carModelLoaded=false;
   modelRoot.position.y+=car.position.y-bounds.min.y;
   renderMeshes.forEach(m=>{m.computeWorldMatrix(true);shadowGen.addShadowCaster(m);});
   fallbackNodes.forEach(n=>{if(n.name!=="soft-car-contact-shadow")n.setEnabled(false);});
-  carModelLoaded=true;camera.lockedTarget=car;
+  carModelLoaded=true;camera.lockedTarget=cameraTarget;
   const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>REALISTIC SEDAN';
   console.info("OVERDRIVE realistic CC0 sedan loaded; model scaled to 4.45m and grounded",size);
  }catch(err){
@@ -607,7 +607,7 @@ globalThis.addEventListener('blur',()=>keys.clear());
 document.querySelectorAll('[data-key]').forEach(b=>{
  const k=b.dataset.key;b.addEventListener('contextmenu',e=>e.preventDefault());
  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}setKey(k,true)});
- ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)));
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)));
 });
 let cameraBaseRadius=14,speed=0,steer=0,yaw=1.18,last=performance.now(),hudTimer=0,cullClock=0;
 let lastSafe={x:car.position.x,z:car.position.z};
@@ -652,10 +652,10 @@ scene.onBeforeRenderObservable.add(()=>{
  if(!Number.isFinite(ground)||ground< -2.65){
   car.position.x=lastSafe.x;car.position.z=lastSafe.z;speed=0;
  }else{
-  car.position.y=ground+(onRoad?.19:.035)+Math.sin(now*.012)*.008*Math.min(1,Math.abs(speed)/12);
+  car.position.y=ground+(onRoad ? .19 : .035)+Math.sin(now*.012)*.008*Math.min(1,Math.abs(speed)/12);
  }
  car.rotation.z=-steer*Math.min(1,Math.abs(speed)/18)*.035;
- car.rotation.x=(brake?.018:throttle?-.009:0)*Math.min(1,Math.abs(speed)/18);
+ car.rotation.x=(brake ? .018 : throttle ? -.009 : 0)*Math.min(1,Math.abs(speed)/18);
  const skyPlane=flightAirliner||skyAircraftFallback,t=now*.00011;
  skyPlane.position.x=160+Math.cos(t)*210;skyPlane.position.z=115+Math.sin(t)*145;skyPlane.position.y=105+Math.sin(t*1.7)*4;skyPlane.rotation.y=Math.atan2(-210*Math.sin(t),145*Math.cos(t));
  waterBump.uOffset=(waterBump.uOffset+dt*.003)%1;waterBump.vOffset=(waterBump.vOffset-dt*.0017+1)%1;
@@ -674,20 +674,25 @@ scene.onBeforeRenderObservable.add(()=>{
 });
 document.getElementById('start').addEventListener('click',()=>document.getElementById('intro').classList.add('hide'));
 // Drag across the 3D view to orbit the follow camera; double tap resets it.
-let cameraPointer=null,lastPointerX=0,lastPointerY=0;
+let cameraPointer=null,lastPointerX=0,lastPointerY=0,cameraDownX=0,cameraDownY=0,cameraMoved=false,lastCameraTap=0;
+const resetCamera=()=>{camera.rotationOffset=180;camera.heightOffset=5.4;cameraBaseRadius=14;};
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
- cameraPointer=e.pointerId;lastPointerX=e.clientX;lastPointerY=e.clientY;
+ cameraPointer=e.pointerId;lastPointerX=cameraDownX=e.clientX;lastPointerY=cameraDownY=e.clientY;cameraMoved=false;
  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
 });
 canvas.addEventListener('pointermove',e=>{
  if(cameraPointer!==e.pointerId)return;
  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;
+ if(Math.abs(e.clientX-cameraDownX)+Math.abs(e.clientY-cameraDownY)>9)cameraMoved=true;
  camera.rotationOffset+=dx*.32;camera.heightOffset=clamp(camera.heightOffset-dy*.025,3.1,8.4);
 });
-const stopCameraDrag=e=>{if(cameraPointer===e.pointerId)cameraPointer=null};
-canvas.addEventListener('pointerup',stopCameraDrag);canvas.addEventListener('pointercancel',stopCameraDrag);
-canvas.addEventListener('dblclick',()=>{camera.rotationOffset=180;camera.heightOffset=5.4;cameraBaseRadius=14;});
+canvas.addEventListener('pointerup',e=>{
+ if(cameraPointer!==e.pointerId)return;cameraPointer=null;
+ if(!cameraMoved){const t=performance.now();if(t-lastCameraTap<360){resetCamera();lastCameraTap=0;}else lastCameraTap=t;}
+});
+canvas.addEventListener('pointercancel',e=>{if(cameraPointer===e.pointerId)cameraPointer=null;});
+canvas.addEventListener('dblclick',resetCamera);
 
 const mapCanvas=document.getElementById('mapCanvas'),mc=mapCanvas.getContext('2d');
 const mapX=x=>250+x*.45,mapY=z=>160-z*.25;
