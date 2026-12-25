@@ -40,12 +40,12 @@
 
 
 ## Supplied vehicle + world polish (2026-12-25)
-- [x] Prepared the supplied blue sedan GLB as a compact mobile asset (about 201 KB; original about 1.5 MB).
-- [x] Added automatic Babylon GLB import from `assets/overdrive-car.glb`, keeping the procedural vehicle as a fallback.
+- [x] Verified the supplied blue sedan GLB is present in the repository at `assets/sample.glb` (about 1.5 MB, including its embedded texture).
+- [x] Added automatic Babylon GLB import from `assets/sample.glb`, keeping the procedural vehicle as a fallback.
 - [x] Added sidewalks, highway edge lines, shrubs and additional road details.
 - [x] Fixed roadside decoration initialization to avoid referencing the random generator before setup.
-- [ ] Upload the optimized GLB to `assets/overdrive-car.glb` so the supplied car becomes active.
+- [x] Confirmed `assets/sample.glb` is uploaded in the repository.
 - [ ] Verify the model's forward direction and ground clearance in the live scene.
 - [ ] Verify frame rate and memory use on the target Android phone.
 
-**Asset note:** the compact file retains the supplied mesh and texture, uses reduced texture resolution and compact index/UV buffers. The GLB is not yet stored in the repository; the procedural car remains visible until it is added.
+**Asset note:** the original user-supplied GLB and embedded texture are stored in the repository. The runtime loader now points to that exact file. The live visual result and model facing direction still require confirmation on the phone.
