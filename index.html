@@ -330,6 +330,8 @@ towerMats.forEach((m,i)=>{m.diffuseTexture=makeFacadeTexture('tower-windows-'+i,
 const nearRoad=(x,z,pad=8)=>{for(const r of roadZones){const dx=x-r.x,dz=z-r.z;if(Math.abs(dx)>r.d*.5+pad+r.w||Math.abs(dz)>r.d*.5+pad+r.w)continue;const lx=dx*Math.cos(r.r)-dz*Math.sin(r.r),lz=dx*Math.sin(r.r)+dz*Math.cos(r.r);if(Math.abs(lx)<r.w*.5+pad&&Math.abs(lz)<r.d*.5+pad)return true;}return false;};
 const cityWindowPrototype=BABYLON.MeshBuilder.CreateBox('city-window-prototype',{width:1.25,height:1.45,depth:.09},scene);
 cityWindowPrototype.material=glass;cityWindowPrototype.isVisible=false;cityWindowPrototype.isPickable=false;
+const roofVentPrototype=BABYLON.MeshBuilder.CreateBox('building-rooftop-vent-prototype',{width:2.1,height:1.15,depth:1.65},scene);
+roofVentPrototype.material=guardrailMetal;roofVentPrototype.isVisible=false;roofVentPrototype.isPickable=false;
 const building=(root,x,z,w,d,h,idx)=>{
  if(nearRoad(x,z,Math.max(8,Math.min(w,d)*.55)))return;
  const ground=terrainHeightAt(x,z);
@@ -384,6 +386,9 @@ const building=(root,x,z,w,d,h,idx)=>{
   crown.position.set(x,ground+h+.35,z);crown.material=towerMats[(idx+1)%towerMats.length];attach(crown,root);
   const hvac=BABYLON.MeshBuilder.CreateBox('rooftop-ventilation-unit',{width:w*.28,height:1.35,depth:d*.24},scene);
   hvac.position.set(x-w*.18,ground+h+1.05,z-d*.12);hvac.material=guardrailMetal;attach(hvac,root);
+ }else{
+  const vent=roofVentPrototype.createInstance('low-rise-rooftop-vent');
+  vent.position.set(x+w*.22,ground+h+.58,z-d*.18);vent.parent=root;vent.isPickable=false;
  }
 };
 const cityLots=[
@@ -651,8 +656,15 @@ const ensureGLTFLoader=()=>{
  if(BABYLON.GLTF2)return Promise.resolve();
  if(!globalThis.__overdriveGLTFLoader)globalThis.__overdriveGLTFLoader=new Promise((resolve,reject)=>{
   const plugin=document.createElement("script");plugin.src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js";
-  plugin.onload=()=>BABYLON.GLTF2?resolve():reject(new Error("GLB loader did not register"));
-  plugin.onerror=()=>reject(new Error("GLB loader library failed"));document.head.appendChild(plugin);
+  let settled=false;
+  const finish=loaded=>{
+   if(settled)return;settled=true;globalThis.clearTimeout(timeout);
+   if(loaded&&BABYLON.GLTF2)resolve();
+   else{plugin.remove();reject(new Error("GLB loader did not load in time"));}
+  };
+  const timeout=globalThis.setTimeout(()=>finish(false),12000);
+  plugin.onload=()=>finish(!!BABYLON.GLTF2);
+  plugin.onerror=()=>finish(false);document.head.appendChild(plugin);
  });
  return globalThis.__overdriveGLTFLoader;
 };
