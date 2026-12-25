@@ -15,7 +15,7 @@
 (()=>{
 const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});
 const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.48,.68,.76,1);
-const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,5,-12),scene);camera.radius=12;camera.heightOffset=4.2;camera.rotationOffset=180;camera.cameraAcceleration=.06;camera.maxCameraSpeed=12;camera.lowerRadiusLimit=7;camera.upperRadiusLimit=18;
+const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,5,-12),scene);scene.activeCamera=camera;camera.radius=12;camera.heightOffset=4.2;camera.rotationOffset=180;camera.cameraAcceleration=.06;camera.maxCameraSpeed=12;camera.lowerRadiusLimit=7;camera.upperRadiusLimit=18;
 const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.82;const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.35;
 const mat=(n,c)=>{let m=new BABYLON.StandardMaterial(n,scene);m.diffuseColor=BABYLON.Color3.FromHexString(c);m.specularColor=new BABYLON.Color3(.12,.12,.12);return m};
 const grass=mat('grass','#637d54'),sand=mat('sand','#c7b487'),asphalt=mat('asphalt','#30383b'),line=mat('lines','#e5e1ce'),sea=mat('sea','#2e8495'),concrete=mat('concrete','#7d8582'),glass=mat('glass','#6f9ca7'),tire=mat('rubber','#171b1c'),dark=mat('dark','#17242b'),amber=mat('amber','#e8a12a'),treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('rock','#777b75');
@@ -86,7 +86,7 @@ for(let i=0;i<150;i++){
 for(let i=0;i<95;i++){
  let x=-235+rand()*370,z=275+rand()*170;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;let h=5+rand()*16;building(northTown,x,z,10+rand()*11,10+rand()*12,h,i);
 }
-const treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('mountain-rock','#777b75');
+const rockMat=mat('mountain-rock','#777b75');
 for(let i=0;i<330;i++){
  let x=-520+rand()*900,z=270+rand()*270;
  if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;
