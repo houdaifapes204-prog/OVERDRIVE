@@ -307,6 +307,8 @@ const makeFacadeTexture=(name,base,seed)=>{const tex=new BABYLON.DynamicTexture(
 const facadeTextures=facades.map((m,i)=>{m.diffuseTexture=makeFacadeTexture('facade-windows-'+i,facadePalette[i],i*31+7);m.diffuseColor=new BABYLON.Color3(1,1,1);m.emissiveColor=new BABYLON.Color3(.10,.10,.10);m.specularColor=new BABYLON.Color3(.08,.09,.10);m.specularPower=18;return m.diffuseTexture;});
 towerMats.forEach((m,i)=>{m.diffuseTexture=makeFacadeTexture('tower-windows-'+i,['#758d91','#8a9e9f','#9caaa2','#718b96'][i],i*71+17);m.diffuseColor=new BABYLON.Color3(1,1,1);m.emissiveColor=new BABYLON.Color3(.13,.14,.14);m.specularColor=new BABYLON.Color3(.12,.15,.16);m.specularPower=24;});
 const nearRoad=(x,z,pad=8)=>{for(const r of roadZones){const dx=x-r.x,dz=z-r.z;if(Math.abs(dx)>r.d*.5+pad+r.w||Math.abs(dz)>r.d*.5+pad+r.w)continue;const lx=dx*Math.cos(r.r)-dz*Math.sin(r.r),lz=dx*Math.sin(r.r)+dz*Math.cos(r.r);if(Math.abs(lx)<r.w*.5+pad&&Math.abs(lz)<r.d*.5+pad)return true;}return false;};
+const cityWindowPrototype=BABYLON.MeshBuilder.CreateBox('city-window-prototype',{width:1.25,height:1.45,depth:.09},scene);
+cityWindowPrototype.material=glass;cityWindowPrototype.isVisible=false;cityWindowPrototype.isPickable=false;
 const building=(root,x,z,w,d,h,idx)=>{
  if(nearRoad(x,z,Math.max(8,Math.min(w,d)*.55)))return;
  const ground=terrainHeightAt(x,z);
@@ -316,6 +318,18 @@ const building=(root,x,z,w,d,h,idx)=>{
  b.position.set(x,ground+h*.5,z);b.material=facade;attach(b,root);
  const door=BABYLON.MeshBuilder.CreateBox('city-entry-door',{width:1.45,height:2.15,depth:.075},scene);
  door.position.set(x,ground+1.08,z+d*.5+.045);door.material=dark;attach(door,root);
+ // Repeated inset glazing gives each facade readable floor-by-floor detail at low draw-call cost.
+ const rows=Math.max(2,Math.min(6,Math.floor(h/5.2)));
+ const cols=Math.max(2,Math.min(5,Math.floor(w/4.1)));
+ for(let row=0;row<rows;row++){
+  const wy=ground+3.35+row*((Math.max(4,h-5.2))/Math.max(1,rows-1));
+  if(wy>ground+h-1.6)continue;
+  for(let col=0;col<cols;col++){
+   const wx=x+(col-(cols-1)*.5)*(w/(cols+0.35));
+   const win=cityWindowPrototype.createInstance('city-facade-window');
+   win.position.set(wx,wy,z+d*.5+.065);win.parent=root;win.isPickable=false;
+  }
+ }
  // Architectural depth: restrained podium, roof coping and facade-mounted balconies.
  const podium=BABYLON.MeshBuilder.CreateBox('building-stone-podium',{width:w+.55,height:.42,depth:d+.55},scene);
  podium.position.set(x,ground+.22,z);podium.material=concrete;attach(podium,root);
