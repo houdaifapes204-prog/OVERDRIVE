@@ -61,3 +61,19 @@
 - [x] Rechecked both inline JavaScript blocks; both parse cleanly.
 - [ ] Verify the uploaded model's facing direction and appearance in the live game.
 - [ ] Verify handling, collision behavior and frame rate on the user's Android phone.
+
+
+## Hand-built road network and landscape polish (2026-12-25)
+- [x] Replaced long box-road segments and the rectangular street grid with connected Catmull-Rom spline road paths.
+- [x] Built smooth road-surface ribbons with separate shoulders, raised edge lines and dashed center markings.
+- [x] Added simple curbed sidewalks on selected downtown roads.
+- [x] Added guardrails along the coastal loop and mountain pass.
+- [x] Followed the terrain height profile when placing road surfaces and their markings.
+- [x] Added more natural terrain variation and hill ridges.
+- [x] Reworked the forest into instanced pine and broadleaf tree silhouettes for fewer repeated draw calls.
+- [x] Moved the seeded random generator before its first use, fixing the reported `Cannot access 'rand' before initialization` startup error.
+- [x] Corrected road-ribbon triangle winding so the road surface faces upward.
+- [x] Rechecked embedded JavaScript syntax successfully.
+- [ ] Confirm road appearance, car alignment and frame rate in the live Android build.
+
+**Visual target:** this is a more deliberately authored procedural world, not yet Forza-level photorealism. True high-end realism still needs detailed environment assets, vehicle materials, high-quality PBR texture sets, terrain dressing and performance testing.
