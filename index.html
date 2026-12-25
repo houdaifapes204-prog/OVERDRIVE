@@ -464,10 +464,16 @@ const isOnRoadAt=(x,z)=>{
  }
  return false;
 };
-const safeGroundAt=(x,z,onRoad)=>{
+const carFootprintSamples=[[0,0],[-1.04,-2.12],[1.04,-2.12],[-1.04,2.12],[1.04,2.12],[0,-2.12],[0,2.12],[-1.04,0],[1.04,0]];
+const safeGroundAt=(x,z,onRoad,angle)=>{
  if(onRoad)return true;
- const safePoint=(px,pz)=>{const edge=landScore(px,pz)-Math.max(0,bayScore(px,pz))*1.55;return edge>-.005&&terrainHeightAt(px,pz)>-2.25;};
- return safePoint(x,z)&&safePoint(x-1.15,z-1.95)&&safePoint(x+1.15,z-1.95)&&safePoint(x-1.15,z+1.95)&&safePoint(x+1.15,z+1.95);
+ const ca=Math.cos(angle),sa=Math.sin(angle);
+ for(const sample of carFootprintSamples){
+  const lx=sample[0],lz=sample[1],px=x+lx*ca+lz*sa,pz=z-lx*sa+lz*ca;
+  const edge=landScore(px,pz)-Math.max(0,bayScore(px,pz))*1.55;
+  if(edge<=-.005||terrainHeightAt(px,pz)<=-2.25)return false;
+ }
+ return true;
 };
 const car=new BABYLON.TransformNode('player-car',scene);car.scaling.setAll(1.07);car.position.set(35,roadLevelAt(35,-350)+.20,-350);
 const paint=new BABYLON.StandardMaterial('metallic-orange-paint',scene);paint.diffuseColor=new BABYLON.Color3(.92,.31,.055);paint.specularColor=new BABYLON.Color3(.95,.72,.48);paint.specularPower=110;
@@ -630,7 +636,11 @@ scene.onBeforeRenderObservable.add(()=>{
    const dx=c.x-car.position.x,dz=c.z-car.position.z,distance=Math.hypot(dx,dz);
    const travelDirection=speed<-.2?-1:1;
    const ahead=(dx*Math.sin(yaw)+dz*Math.cos(yaw))*travelDirection;
-   const active=distance<c.range&&(ahead>-Math.min(95,c.range*.22)||distance<85);
+   const visibilityScale=clamp(1.08-(qualityScale-.75)*.26,.62,1.08);
+   const dynamicRange=c.range*visibilityScale,behindLimit=Math.min(55,dynamicRange*.14);
+   const active=c.enabled
+    ? distance<dynamicRange*1.08&&(ahead>-behindLimit*1.15||distance<86)
+    : distance<dynamicRange&&(ahead>-behindLimit||distance<72);
    if(active!==c.enabled){c.root.setEnabled(active);c.enabled=active;}
   }
   cullClock=0;
@@ -656,7 +666,7 @@ scene.onBeforeRenderObservable.add(()=>{
    const dx=nextX-o.x,dz=nextZ-o.z;
    if(Math.abs(dx)<o.hw+1.45&&Math.abs(dz)<o.hd+2.35){hitBuilding=true;break;}
   }
-  const nextOnRoad=isOnRoadAt(nextX,nextZ),safeSurface=safeGroundAt(nextX,nextZ,nextOnRoad);
+  const nextOnRoad=isOnRoadAt(nextX,nextZ),safeSurface=safeGroundAt(nextX,nextZ,nextOnRoad,yaw);
   if(hitBuilding||!safeSurface){blocked=true;break;}
   car.position.x=nextX;car.position.z=nextZ;lastSafe.x=nextX;lastSafe.z=nextZ;
  }
