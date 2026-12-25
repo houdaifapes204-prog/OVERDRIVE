@@ -147,7 +147,7 @@ const frontHood=part('sculpted-hood',2.13,.28,1.48,0,.82,1.42,paint);
 const rearDeck=part('rear-deck',2.12,.25,.9,0,.78,-1.78,paint);
 const lowerSkirt=part('side-sill',2.28,.2,3.05,0,.28,-.05,dark);
 const cabin=part('glass-cabin',1.74,.72,2.02,0,1.13,-.23,glassMat);
-const roof=part('painted-roof',1.72,.13,1.15,0,1.53,-.27,paint);
+const paintedRoof=part('painted-roof',1.72,.13,1.15,0,1.53,-.27,paint);
 const windshield=part('front-windshield',1.55,.48,.07,0,1.2,.79,glassMat);windshield.rotation.x=-.28;
 const rearGlass=part('rear-window',1.52,.42,.07,0,1.19,-1.23,glassMat);rearGlass.rotation.x=.28;
 for(const side of [-1,1]){const frontWindow=part('side-window-front',.045,.43,.78,side*.89,1.17,.28,glassMat);frontWindow.rotation.z=side*.02;const backWindow=part('side-window-rear',.045,.43,.76,side*.89,1.17,-.53,glassMat);const mirror=part('wing-mirror',.24,.13,.22,side*1.03,1.18,.63,paint);}
@@ -159,9 +159,9 @@ const steeringPivots=[],wheelMeshes=[];
 for(const x of [-1.13,1.13])for(const z of [-1.48,1.48]){
  const pivot=new BABYLON.TransformNode('wheel-steering-pivot',scene);pivot.parent=car;pivot.position.set(x,.18,z);if(z>0)steeringPivots.push(pivot);
  const tyre=BABYLON.MeshBuilder.CreateCylinder('performance-tire',{diameter:.84,height:.34,tessellation:24},scene);tyre.rotation.z=Math.PI/2;tyre.parent=pivot;tyre.material=rubber;wheelMeshes.push(tyre);
- const rim=BABYLON.MeshBuilder.CreateCylinder('alloy-rim',{diameter:.48,height:.36,tessellation:20},scene);rim.rotation.z=Math.PI/2;rim.parent=pivot;rim.material=chrome;
+ const rim=BABYLON.MeshBuilder.CreateCylinder('alloy-rim',{diameter:.48,height:.36,tessellation:20},scene);rim.rotation.z=Math.PI/2;rim.parent=pivot;rim.material=chrome;wheelMeshes.push(rim);
  const hub=BABYLON.MeshBuilder.CreateCylinder('wheel-hub',{diameter:.16,height:.38,tessellation:16},scene);hub.rotation.z=Math.PI/2;hub.parent=pivot;hub.material=dark;
- for(let lug=0;lug<5;lug++){const a=lug*Math.PI*2/5;const bolt=BABYLON.MeshBuilder.CreateSphere('wheel-bolt',{diameter:.045,segments:6},scene);bolt.parent=pivot;bolt.position.set(x>0?.19:-.19,Math.sin(a)*.15,Math.cos(a)*.15);bolt.material=chrome;}
+ for(let lug=0;lug<5;lug++){const a=lug*Math.PI*2/5;const bolt=BABYLON.MeshBuilder.CreateSphere('wheel-bolt',{diameter:.045,segments:6},scene);bolt.parent=pivot;bolt.position.set(x>0?0.19:-0.19,Math.sin(a)*.15,Math.cos(a)*.15);bolt.material=chrome;}
 }
 const underShadow=BABYLON.MeshBuilder.CreateDisc('soft-car-contact-shadow',{radius:1.75,tessellation:24},scene);underShadow.parent=car;underShadow.rotation.x=Math.PI/2;underShadow.position.y=-.015;underShadow.scaling.set(1,.48,1.75);const shadowMat=new BABYLON.StandardMaterial('car-shadow-mat',scene);shadowMat.diffuseColor=new BABYLON.Color3(.025,.03,.035);shadowMat.alpha=.22;shadowMat.disableLighting=true;shadowMat.backFaceCulling=false;underShadow.material=shadowMat;
 camera.lockedTarget=chassis;
