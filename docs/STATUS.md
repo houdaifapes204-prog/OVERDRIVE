@@ -137,3 +137,18 @@
 - [ ] Confirm the new visual quality and controls on the Condor NOVA 60i and measure its actual frame rate.
 
 **Performance limitation:** district and vegetation chunks are currently hidden outside the nearby range; this reduces rendering work but does not unload their geometry from memory. The game still needs on-device profiling and later true chunk streaming.
+
+
+## Low-end Android performance, ground and lighting repair (2026-12-25)
+- [x] Fixed the ground texture canvas-size mismatch: the texture now fills its complete 256×256 canvas, preventing transparent/black unpainted areas.
+- [x] Brightened grass, sand and terrain vertex colours so the coast and hills remain readable under mobile lighting.
+- [x] Increased hemisphere fill light and softened the direct sun; disabled the expensive real-time shadow pass for the mobile profile.
+- [x] Brighter building facade palettes, higher-contrast window textures and a subtle emissive contribution improve building visibility.
+- [x] Removed costly bump maps and high anisotropic filtering; kept lighter diffuse surface detail.
+- [x] Reduced terrain mesh subdivisions and trimmed distant grass, forest, palms, rocks, containers and runway lights.
+- [x] Simplified each building to one main mesh and a small crown only on taller towers, reducing draw calls.
+- [x] Disabled MSAA for the low-end mobile renderer and start at a reduced internal resolution; adaptive scaling now steps down faster below 32 FPS and recovers gradually above 46 FPS.
+- [x] Added a loading overlay that clears after the first actual 3D frame.
+- [ ] Measure FPS after this pass on the Condor NOVA 60i and adjust the ECO scale from the new on-screen counter.
+
+**Performance caveat:** low-end mode trades some small details and real-time shadows for a stable, readable world. Building geometry and district visibility remain; this update does not introduce full GPU/CPU asset streaming or guarantee a particular FPS.
