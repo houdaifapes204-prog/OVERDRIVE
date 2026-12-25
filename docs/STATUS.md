@@ -187,3 +187,18 @@
 - [ ] Confirm recovery, cockpit view and resolution recovery on the actual Android phone.
 
 **Performance limitation:** the target is an approximate internal render height based on the viewport; the adaptive controller may lower it when frame rate is poor. Procedural chunks remain allocated in memory even when hidden.
+
+
+## Compact coastal city and terrain repair pass (2026-12-25)
+- [x] Replace the dense, random multi-district building scatter with eight planned buildings in four clear city blocks.
+- [x] Reduce the city chunk radius and use exactly four internal streets, with sidewalks, centre markings and street lamps.
+- [x] Route the west-to-city highway around the city edge instead of diagonally cutting through the centre.
+- [x] Blend the city pad to a stable height and blend the airport runway area to a stable pad height in the same terrain function used by the terrain mesh and driving checks.
+- [x] Place building bases on the sampled terrain height and add visible entrances.
+- [x] Add a parked coastal caravan and include its footprint in vehicle collision checks.
+- [x] Add sandy strips around the north, south, east and west island shores.
+- [x] Register the runway, taxiway and apron as driveable paved surfaces and check each vehicle footprint point even when the vehicle centre is on a road.
+- [x] Reduce distant fog slightly and start the test car on the city avenue for immediate testing.
+- [ ] Verify no building overlap, terrain sinking, airport runway height mismatch, or FPS regression on the Condor NOVA 60i.
+
+**Limitations:** City, caravan, shore and airport details are procedural meshes. The new flat terrain pads reduce mismatches but do not replace a full rigid-body collision system or device testing.
