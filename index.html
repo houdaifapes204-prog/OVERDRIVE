@@ -344,6 +344,8 @@ const caravanRoot=new BABYLON.TransformNode('coastal-caravan',scene);caravanRoot
 const caravanX=-355,caravanZ=-145,caravanGround=terrainHeightAt(caravanX,caravanZ);
 caravanRoot.position.set(caravanX,caravanGround,caravanZ);
 const caravanPaint=mat('caravan-cream-paint','#e4dfcf'),caravanGlass=mat('caravan-blue-glass','#416879');
+const caravanTrim=mat('caravan-trim','#56636a'),caravanRearLight=mat('caravan-rear-light','#a9232c');
+caravanRearLight.emissiveColor=new BABYLON.Color3(.5,.025,.02);caravanRearLight.disableLighting=true;
 caravanGlass.specularColor=new BABYLON.Color3(.55,.72,.8);caravanGlass.specularPower=90;
 const caravanPiece=(name,w,h,d,x,y,z,material)=>{
  const m=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);m.parent=caravanRoot;m.position.set(x,y,z);m.material=material;return m;
@@ -360,9 +362,9 @@ for(const side of [-1,1]){
  wheelRear.parent=caravanRoot;wheelRear.rotation.z=Math.PI*.5;wheelRear.position.set(side*1.58,.55,-1.55);wheelRear.material=dark;
 }
 caravanPiece('caravan-door',.08,1.8,.82,1.61,1.38,-.05,roof);
-caravanPiece('caravan-rear-light-left',.12,.35,.08,-1.1,1.02,-2.77,lampRed);
-caravanPiece('caravan-rear-light-right',.12,.35,.08,1.1,1.02,-2.77,lampRed);
-caravanPiece('caravan-front-bumper',2.75,.16,.22,0,.58,2.78,chrome);
+caravanPiece('caravan-rear-light-left',.12,.35,.08,-1.1,1.02,-2.77,caravanRearLight);
+caravanPiece('caravan-rear-light-right',.12,.35,.08,1.1,1.02,-2.77,caravanRearLight);
+caravanPiece('caravan-front-bumper',2.75,.16,.22,0,.58,2.78,caravanTrim);
 buildingColliders.push({x:caravanX,z:caravanZ,hw:2.15,hd:3.05});
 
 
