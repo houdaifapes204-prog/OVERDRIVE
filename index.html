@@ -118,8 +118,8 @@ const terrainColors=[];
 for(let i=0;i<p.length;i+=3){
  let x=p[i],z=p[i+2];
  p[i+1]=terrainHeightFormula(x,z);
- let h=p[i+1];
- let c=h>72?new BABYLON.Color4(.78,.80,.77,1):h>30?new BABYLON.Color4(.74,.79,.69,1):h>12?new BABYLON.Color4(.76,.84,.66,1):h<.7?new BABYLON.Color4(.94,.84,.65,1):new BABYLON.Color4(.72,.84,.59,1);
+ let h=p[i+1],cityMask=smoothWeight(x,z,0,0,145,135,.52),airportMask=smoothWeight(x,z,445,-330,112,176,.48);
+ let c=cityMask>.5?new BABYLON.Color4(.59,.63,.56,1):airportMask>.5?new BABYLON.Color4(.58,.60,.59,1):h>72?new BABYLON.Color4(.78,.80,.77,1):h>30?new BABYLON.Color4(.74,.79,.69,1):h>12?new BABYLON.Color4(.76,.84,.66,1):h<.7?new BABYLON.Color4(.94,.84,.65,1):new BABYLON.Color4(.72,.84,.59,1);
  terrainColors.push(c.r,c.g,c.b,c.a);
 }
 island.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);
@@ -181,7 +181,7 @@ const roadDash=(path,spacing=25)=>{
   while(travelled+len>=nextMark){
    const t=(nextMark-travelled)/len,x=a.x+dx*t,z=a.z+dz*t,angle=Math.atan2(dx,dz);
    const d=BABYLON.MeshBuilder.CreateBox('road-center-dash',{width:.19,height:.035,depth:4.5},scene);
-   d.position.set(x,roadLevelAt(x,z)+.29,z);d.rotation.y=angle;d.material=roadLine;d.isPickable=false;
+   d.position.set(x,roadLevelAt(x,z)+.208,z);d.rotation.y=angle;d.material=roadLine;d.isPickable=false;
    nextMark+=spacing;
   }
   travelled+=len;
@@ -442,7 +442,7 @@ for(let i=0;i<7;i++){let dock=BABYLON.MeshBuilder.CreateBox('container-pier',{wi
 for(let i=0;i<24;i++){let box=BABYLON.MeshBuilder.CreateBox('shipping-container',{width:10,height:5,depth:22},scene);box.position.set(215+(i%6)*18,3,-160+Math.floor(i/6)*24);box.material=facades[i%facades.length]}
 const runway=BABYLON.MeshBuilder.CreateBox('airport-runway',{width:70,height:.35,depth:310},scene);runway.position.set(445,.58,-330);runway.material=asphalt;attach(runway,airportChunk);
 roadZones.push({x:445,z:-330,w:70,d:310,r:0,surfaceY:.755});
-for(let z=-475;z<-185;z+=24){let stripe=BABYLON.MeshBuilder.CreateBox('runway-marking',{width:1.2,height:.05,depth:12},scene);stripe.position.set(445,.72,z);stripe.material=line;attach(stripe,airportChunk)}
+for(let z=-475;z<-185;z+=24){let stripe=BABYLON.MeshBuilder.CreateBox('runway-marking',{width:1.2,height:.05,depth:12},scene);stripe.position.set(445,.79,z);stripe.material=line;attach(stripe,airportChunk)}
 const runwayEdgeGlow=mat('runway-edge-lights','#d8e9ec');runwayEdgeGlow.emissiveColor=new BABYLON.Color3(.5,.68,.72);runwayEdgeGlow.disableLighting=true;
 for(let z=-470;z<-185;z+=27)for(const side of [-1,1]){const light=BABYLON.MeshBuilder.CreateSphere('runway-edge-light',{diameter:.48,segments:6},scene);light.position.set(445+side*35.4,.83,z);light.material=runwayEdgeGlow;attach(light,airportChunk);}
 for(let x=423;x<=467;x+=5.5){const bar=BABYLON.MeshBuilder.CreateBox('runway-threshold-bar',{width:2.7,height:.045,depth:.72},scene);bar.position.set(x,.79,-472);bar.material=line;attach(bar,airportChunk);}
