@@ -809,7 +809,10 @@ const mapRoads=[
  {path:mountainPass,width:11,color:'#d8c69f'},
  {path:harborRoad,width:13,color:'#d8c69f'},
  {path:waterfrontRoad,width:12,color:'#d8c69f'},
- {path:cityRing,width:13,color:'#f2dfb8'}
+ {path:[{x:-145,z:-55},{x:145,z:-55}],width:12,color:'#f2dfb8'},
+ {path:[{x:-145,z:55},{x:145,z:55}],width:12,color:'#f2dfb8'},
+ {path:[{x:-55,z:-145},{x:-55,z:145}],width:12,color:'#f2dfb8'},
+ {path:[{x:55,z:-145},{x:55,z:145}],width:12,color:'#f2dfb8'}
 ];
 const drawWorldMap=()=>{
  mc.clearRect(0,0,500,320);mc.fillStyle='#246b7a';mc.fillRect(0,0,500,320);
