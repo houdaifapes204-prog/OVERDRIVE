@@ -277,6 +277,10 @@ addRoad('port-access-road',[
 addRoad('airport-connector',[
  {x:300,z:-220},{x:355,z:-260},{x:405,z:-325},{x:445,z:-405}
 ],12,{dashes:true});
+const beachBand=(name,points,width)=>roadRibbon(name,smoothRoadPath(points,8),width,sand,.065);
+beachBand('south-coast-golden-beach',[{x:-265,z:-394},{x:-185,z:-452},{x:-70,z:-476},{x:65,z:-472},{x:205,z:-445},{x:302,z:-395}],22);
+beachBand('west-cove-sand',[{x:-420,z:-70},{x:-402,z:-6},{x:-370,z:58},{x:-325,z:104}],17);
+beachBand('east-cove-sand',[{x:390,z:-92},{x:415,z:-35},{x:420,z:24},{x:398,z:81}],16);
 
 // A small set of repeated roadside lamps follows the curved highway.
 const lampMetal=mat('lamp-metal','#303b40'),lampGlow=mat('lamp-glow','#ffe1a2');
@@ -327,6 +331,22 @@ const pinePrototype=BABYLON.MeshBuilder.CreateCylinder('pine-canopy-prototype',{
 const leafPrototype=BABYLON.MeshBuilder.CreateSphere('broadleaf-canopy-prototype',{diameter:4.6,segments:7},scene);leafPrototype.material=treeMat;leafPrototype.isVisible=false;
 const leafLight=mat('leaf-light','#456b48');
 const roundLeafPrototype=BABYLON.MeshBuilder.CreateSphere('round-leaf-prototype',{diameter:3.2,segments:6},scene);roundLeafPrototype.material=leafLight;roundLeafPrototype.isVisible=false;
+const vegetationChunk=makeChunk('chunk-nearby-meadow-grass',0,0,850);
+const grassBladeMat=mat('meadow-blade-material','#6d9149');grassBladeMat.specularColor=new BABYLON.Color3(.025,.035,.018);grassBladeMat.backFaceCulling=false;
+const bladeA=BABYLON.MeshBuilder.CreatePlane('grass-blade-a-prototype',{width:.22,height:.78,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
+const bladeB=BABYLON.MeshBuilder.CreatePlane('grass-blade-b-prototype',{width:.19,height:.68,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
+bladeA.position.set(10000,-1000,10000);bladeB.position.set(10000,-1000,10000);bladeB.rotation.y=Math.PI*.5;
+bladeA.material=grassBladeMat;bladeB.material=grassBladeMat;bladeA.isPickable=false;bladeB.isPickable=false;
+for(let i=0;i<460;i++){
+ const x=-500+rand()*1000,z=-440+rand()*920;
+ if(landScore(x,z)<.28||bayScore(x,z)>.015)continue;
+ if(Math.abs(x)<235&&Math.abs(z)<195)continue;
+ if(nearRoad(x,z,12))continue;
+ if(Math.abs(x-445)<95&&z<-170&&z>-490)continue;
+ const ground=terrainHeightAt(x,z),height=.75+rand()*.7,rotation=rand()*Math.PI;
+ const a=bladeA.createInstance('meadow-grass-blade-a');a.parent=vegetationChunk;a.position.set(x,ground+height*.42,z);a.rotation.y=rotation;a.scaling.set(1,height,1);a.isPickable=false;
+ const b=bladeB.createInstance('meadow-grass-blade-b');b.parent=vegetationChunk;b.position.set(x,ground+height*.39,z);b.rotation.y=rotation+Math.PI*.5;b.scaling.set(.9,height*.92,1);b.isPickable=false;
+}
 for(let i=0;i<170;i++){
  let x=-520+rand()*900,z=270+rand()*270;
  if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;
@@ -353,7 +373,25 @@ for(let i=0;i<34;i++){let box=BABYLON.MeshBuilder.CreateBox('shipping-container'
 const runway=BABYLON.MeshBuilder.CreateBox('airport-runway',{width:70,height:.35,depth:310},scene);runway.position.set(445,.58,-330);runway.material=asphalt;attach(runway,airportChunk);
 for(let z=-475;z<-185;z+=24){let stripe=BABYLON.MeshBuilder.CreateBox('runway-marking',{width:1.2,height:.05,depth:12},scene);stripe.position.set(445,.72,z);stripe.material=line;attach(stripe,airportChunk)}
 const terminal=BABYLON.MeshBuilder.CreateBox('airport-terminal',{width:100,height:12,depth:32},scene);terminal.position.set(445,6, -145);terminal.material=facades[2];attach(terminal,airportChunk);
-const car=new BABYLON.TransformNode('player-car',scene);car.position.set(35,.87,-350);
+const airportGlass=mat('airport-curtain-wall','#8bb5c1');airportGlass.alpha=.78;airportGlass.specularColor=new BABYLON.Color3(.72,.83,.88);airportGlass.specularPower=120;
+const airportTrim=mat('airport-metal-trim','#56666d'),terminalRoof=mat('terminal-roof','#c4c4b9');
+const terminalFront=BABYLON.MeshBuilder.CreateBox('terminal-glass-front',{width:94,height:6.6,depth:.22},scene);terminalFront.position.set(445,5.4,-161.2);terminalFront.material=airportGlass;attach(terminalFront,airportChunk);
+for(let x=400;x<=490;x+=10){const mullion=BABYLON.MeshBuilder.CreateBox('terminal-window-mullion',{width:.18,height:6.7,depth:.3},scene);mullion.position.set(x,5.4,-161.32);mullion.material=airportTrim;attach(mullion,airportChunk);}
+const terminalCanopy=BABYLON.MeshBuilder.CreateBox('terminal-entry-canopy',{width:106,height:.55,depth:5.5},scene);terminalCanopy.position.set(445,9.3,-165);terminalCanopy.material=terminalRoof;attach(terminalCanopy,airportChunk);
+const terminalRoofBox=BABYLON.MeshBuilder.CreateBox('terminal-roof-cap',{width:104,height:.65,depth:35},scene);terminalRoofBox.position.set(445,12.35,-145);terminalRoofBox.material=terminalRoof;attach(terminalRoofBox,airportChunk);
+const airportApron=BABYLON.MeshBuilder.CreateBox('airport-main-apron',{width:145,height:.32,depth:65},scene);airportApron.position.set(445,.47,-188);airportApron.material=concrete;attach(airportApron,airportChunk);
+const taxiway=BABYLON.MeshBuilder.CreateBox('airport-taxiway',{width:19,height:.24,depth:245},scene);taxiway.position.set(382,.54,-330);taxiway.material=asphalt;attach(taxiway,airportChunk);
+for(let z=-450;z<-205;z+=26){const taxiMark=BABYLON.MeshBuilder.CreateBox('taxiway-centerline',{width:.22,height:.035,depth:7},scene);taxiMark.position.set(382,.68,z);taxiMark.material=roadLine;attach(taxiMark,airportChunk);}
+const towerBase=BABYLON.MeshBuilder.CreateCylinder('airport-control-tower-shaft',{height:27,diameter:7,tessellation:12},scene);towerBase.position.set(535,13.5,-150);towerBase.material=concrete;attach(towerBase,airportChunk);
+const towerCab=BABYLON.MeshBuilder.CreateCylinder('airport-control-tower-cab',{height:5.2,diameter:13,tessellation:12},scene);towerCab.position.set(535,29.1,-150);towerCab.material=airportGlass;attach(towerCab,airportChunk);
+const towerRoof=BABYLON.MeshBuilder.CreateCylinder('airport-control-tower-roof',{height:.8,diameter:14,tessellation:12},scene);towerRoof.position.set(535,32.1,-150);towerRoof.material=airportTrim;attach(towerRoof,airportChunk);
+const hangar=BABYLON.MeshBuilder.CreateBox('airport-aircraft-hangar',{width:70,height:18,depth:62},scene);hangar.position.set(545,9,-252);hangar.material=facades[2];attach(hangar,airportChunk);
+const hangarDoor=BABYLON.MeshBuilder.CreateBox('hangar-door',{width:36,height:13,depth:.32},scene);hangarDoor.position.set(545,6.8,-220.7);hangarDoor.material=airportGlass;attach(hangarDoor,airportChunk);
+const hangarRoof=BABYLON.MeshBuilder.CreateBox('hangar-roof',{width:74,height:1.1,depth:66},scene);hangarRoof.position.set(545,18.1,-252);hangarRoof.material=terminalRoof;attach(hangarRoof,airportChunk);
+const apronLampMat=mat('apron-lamp-glow','#f9e8b9');apronLampMat.emissiveColor=new BABYLON.Color3(.9,.76,.5);apronLampMat.disableLighting=true;
+for(const x of [365,525])for(const z of [-215,-385]){const pole=BABYLON.MeshBuilder.CreateCylinder('apron-lamp-pole',{height:10,diameter:.24,tessellation:8},scene);pole.position.set(x,5,z);pole.material=airportTrim;attach(pole,airportChunk);const glow=BABYLON.MeshBuilder.CreateSphere('apron-light',{diameter:.55,segments:8},scene);glow.position.set(x,10.2,z);glow.material=apronLampMat;attach(glow,airportChunk);}
+
+const car=new BABYLON.TransformNode('player-car',scene);car.position.set(35,roadLevelAt(35,-350)+.19,-350);
 const paint=new BABYLON.StandardMaterial('metallic-orange-paint',scene);paint.diffuseColor=new BABYLON.Color3(.92,.31,.055);paint.specularColor=new BABYLON.Color3(.95,.72,.48);paint.specularPower=110;
 const chrome=mat('wheel-alloy','#aab4b8');chrome.specularColor=new BABYLON.Color3(.9,.9,.9);chrome.specularPower=120;
 const rubber=mat('tire-rubber','#111416');rubber.specularColor=new BABYLON.Color3(.06,.06,.06);
@@ -377,41 +415,86 @@ for(const side of [-1,1]){const head=part('headlamp',.48,.18,.06,side*.72,.72,2.
 const spoiler=part('rear-spoiler',1.55,.09,.24,0,1.03,-2.12,dark);
 const steeringPivots=[],wheelMeshes=[];
 for(const x of [-1.13,1.13])for(const z of [-1.48,1.48]){
- const pivot=new BABYLON.TransformNode('wheel-steering-pivot',scene);pivot.parent=car;pivot.position.set(x,.18,z);if(z>0)steeringPivots.push(pivot);
- const tyre=BABYLON.MeshBuilder.CreateCylinder('performance-tire',{diameter:.84,height:.34,tessellation:24},scene);tyre.rotation.z=Math.PI/2;tyre.parent=pivot;tyre.material=rubber;wheelMeshes.push(tyre);
- const rim=BABYLON.MeshBuilder.CreateCylinder('alloy-rim',{diameter:.48,height:.36,tessellation:20},scene);rim.rotation.z=Math.PI/2;rim.parent=pivot;rim.material=chrome;wheelMeshes.push(rim);
- const hub=BABYLON.MeshBuilder.CreateCylinder('wheel-hub',{diameter:.16,height:.38,tessellation:16},scene);hub.rotation.z=Math.PI/2;hub.parent=pivot;hub.material=dark;
+ const pivot=new BABYLON.TransformNode('wheel-steering-pivot',scene);pivot.parent=car;pivot.position.set(x,.34,z);if(z>0)steeringPivots.push(pivot);
+ const tyre=BABYLON.MeshBuilder.CreateCylinder('performance-tire',{diameter:.68,height:.28,tessellation:24},scene);tyre.rotation.z=Math.PI/2;tyre.parent=pivot;tyre.material=rubber;wheelMeshes.push(tyre);
+ const rim=BABYLON.MeshBuilder.CreateCylinder('alloy-rim',{diameter:.42,height:.30,tessellation:20},scene);rim.rotation.z=Math.PI/2;rim.parent=pivot;rim.material=chrome;wheelMeshes.push(rim);
+ const hub=BABYLON.MeshBuilder.CreateCylinder('wheel-hub',{diameter:.14,height:.32,tessellation:16},scene);hub.rotation.z=Math.PI/2;hub.parent=pivot;hub.material=dark;
  for(let lug=0;lug<5;lug++){const a=lug*Math.PI*2/5;const bolt=BABYLON.MeshBuilder.CreateSphere('wheel-bolt',{diameter:.045,segments:6},scene);bolt.parent=pivot;bolt.position.set(x>0?0.19:-0.19,Math.sin(a)*.15,Math.cos(a)*.15);bolt.material=chrome;}
 }
 const underShadow=BABYLON.MeshBuilder.CreateDisc('soft-car-contact-shadow',{radius:1.75,tessellation:24},scene);underShadow.parent=car;underShadow.rotation.x=Math.PI/2;underShadow.position.y=-.015;underShadow.scaling.set(1,.48,1.75);const shadowMat=new BABYLON.StandardMaterial('car-shadow-mat',scene);shadowMat.diffuseColor=new BABYLON.Color3(.025,.03,.035);shadowMat.alpha=.22;shadowMat.disableLighting=true;shadowMat.backFaceCulling=false;underShadow.material=shadowMat;
 camera.lockedTarget=chassis;
-// Load the supplied detailed blue sedan model when the optimized GLB is placed in assets/.
+// Use a realistic CC0 modern sedan asset. The procedural vehicle remains as a safe fallback.
+let carModelLoaded=false;
 (async()=>{
  try{
   await new Promise((resolve,reject)=>{
    if(BABYLON.GLTF2){resolve();return;}
    const plugin=document.createElement("script");
    plugin.src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js";
-   plugin.onload=resolve;plugin.onerror=()=>reject(new Error("GLB loader library failed to load"));
+   plugin.onload=resolve;plugin.onerror=()=>reject(new Error("GLB loader library failed"));
    document.head.appendChild(plugin);
   });
-  const loaded=await BABYLON.SceneLoader.ImportMeshAsync(null,"./assets/","sample.glb",scene);
-  const fallbackNodes=car.getChildren().slice();
-  const modelRoot=new BABYLON.TransformNode("supplied-car-model-root",scene);
-  modelRoot.parent=car;
-  modelRoot.position.y=.55;
-  modelRoot.scaling.setAll(4.5);
+  const carAssetUrl="https://cdn.mint.gg/owned-artifacts/a60a5a2cef62fb81063937cdadca51d8dce06bd6f2336c466f22bbfd9282a922";
+  const loaded=await BABYLON.SceneLoader.ImportMeshAsync(null,"",carAssetUrl,scene,undefined,".glb");
+  const renderMeshes=loaded.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
   const roots=(loaded.rootNodes&&loaded.rootNodes.length)?loaded.rootNodes:loaded.meshes.filter(m=>!m.parent);
-  if(!roots.length)throw new Error("sample.glb loaded without a root node");
+  if(!roots.length||!renderMeshes.length)throw new Error("Realistic sedan asset contains no renderable mesh");
+  const fallbackNodes=car.getChildren().slice();
+  const modelRoot=new BABYLON.TransformNode("realistic-sedan-root",scene);modelRoot.parent=car;
   roots.forEach(root=>{root.parent=modelRoot;});
-  fallbackNodes.forEach(n=>n.setEnabled(false));
-  camera.lockedTarget=car;
-  loaded.meshes.forEach(m=>{if(m.getTotalVertices&&m.getTotalVertices()>0){shadowGen.addShadowCaster(m);}});
-  const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>MODEL SAMPLE.GLB';
-  console.info("OVERDRIVE uploaded assets/sample.glb loaded",loaded);
+  modelRoot.scaling.setAll(1);
+  renderMeshes.forEach(m=>m.computeWorldMatrix(true));
+  let bounds=BABYLON.Mesh.MinMax(renderMeshes);
+  const size=bounds.max.subtract(bounds.min);
+  const longest=Math.max(size.x,size.z,size.y);
+  modelRoot.scaling.setAll(4.45/longest);
+  renderMeshes.forEach(m=>m.computeWorldMatrix(true));
+  bounds=BABYLON.Mesh.MinMax(renderMeshes);
+  modelRoot.position.y+=car.position.y-bounds.min.y;
+  renderMeshes.forEach(m=>{m.computeWorldMatrix(true);shadowGen.addShadowCaster(m);});
+  fallbackNodes.forEach(n=>{if(n.name!=="soft-car-contact-shadow")n.setEnabled(false);});
+  carModelLoaded=true;camera.lockedTarget=car;
+  const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>REALISTIC SEDAN';
+  console.info("OVERDRIVE realistic CC0 sedan loaded; model scaled to 4.45m and grounded",size);
  }catch(err){
-  const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>PROCEDURAL VEHICLE';
-  console.warn("assets/sample.glb failed; retaining procedural fallback:",err);
+  const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>OPTIMIZED FALLBACK CAR';
+  console.warn("Realistic sedan could not load; keeping optimized fallback car:",err);
+ }
+})();
+let flightAirliner=null;
+const aircraftTrafficChunk=makeChunk('chunk-aircraft-traffic',0,0,1200);
+(async()=>{
+ try{
+  await new Promise((resolve,reject)=>{
+   if(BABYLON.GLTF2){resolve();return;}
+   const plugin=document.createElement("script");
+   plugin.src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js";
+   plugin.onload=resolve;plugin.onerror=()=>reject(new Error("GLB loader unavailable for aircraft"));
+   document.head.appendChild(plugin);
+  });
+  const planeUrl="https://cdn.mint.gg/owned-artifacts/2f90c9ea2438df6de3852745948e02bdd1d4df1a662cb8b12c14a043eb5fc2cc";
+  const loaded=await BABYLON.SceneLoader.ImportMeshAsync(null,"",planeUrl,scene,undefined,".glb");
+  const meshes=loaded.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
+  const roots=(loaded.rootNodes&&loaded.rootNodes.length)?loaded.rootNodes:loaded.meshes.filter(m=>!m.parent);
+  if(!roots.length||!meshes.length)throw new Error("Passenger aircraft GLB has no renderable mesh");
+  const planeRoot=new BABYLON.TransformNode("airport-parked-airliner",scene);planeRoot.parent=airportChunk;
+  roots.forEach(root=>{root.parent=planeRoot;});
+  meshes.forEach(m=>m.computeWorldMatrix(true));
+  const raw=BABYLON.Mesh.MinMax(meshes),rawSize=raw.max.subtract(raw.min),longest=Math.max(rawSize.x,rawSize.y,rawSize.z);
+  planeRoot.scaling.setAll(30/longest);
+  meshes.forEach(m=>m.computeWorldMatrix(true));
+  let planeBounds=BABYLON.Mesh.MinMax(meshes);
+  planeRoot.position.set(445,0,-330);
+  meshes.forEach(m=>m.computeWorldMatrix(true));
+  planeBounds=BABYLON.Mesh.MinMax(meshes);
+  planeRoot.position.y+=.755-planeBounds.min.y;
+  meshes.forEach(m=>{m.computeWorldMatrix(true);shadowGen.addShadowCaster(m);});
+  const clone=planeRoot.clone("airliner-in-sky",aircraftTrafficChunk);
+  if(clone){clone.scaling.setAll(30/longest);clone.position.set(0,105,0);flightAirliner=clone;}
+  const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>SEDAN + AIRLINER ASSETS READY';
+  console.info("OVERDRIVE CC0 passenger airliner loaded at real-world scale",rawSize);
+ }catch(err){
+  console.warn("Passenger aircraft asset failed to load; keeping airport geometry:",err);
  }
 })();
 const keys=new Set();function setKey(k,on){on?keys.add(k):keys.delete(k)}
@@ -419,7 +502,7 @@ globalThis.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['w','a',
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}setKey(k,true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
 let speed=0,steer=0,yaw=1.18,last=performance.now(),hudTimer=0;car.rotation.y=yaw;
 scene.onBeforeRenderObservable.add(()=>{
- for(const c of chunks){const active=Math.hypot(car.position.x-c.x,car.position.z-c.z)<c.range;if(active!==c.enabled){c.root.setEnabled(active);c.enabled=active}}
+ for(const c of chunks){const dx=c.x-car.position.x,dz=c.z-car.position.z,distance=Math.hypot(dx,dz);const ahead=dx*Math.sin(yaw)+dz*Math.cos(yaw);const active=distance<c.range&&(c.root!==vegetationChunk||ahead>-180);if(active!==c.enabled){c.root.setEnabled(active);c.enabled=active}}
  const now=performance.now(),dt=Math.min(.035,(now-last)/1000);last=now;
  const throttle=keys.has('w')||keys.has('arrowup'),brake=keys.has('s')||keys.has('arrowdown'),left=keys.has('a')||keys.has('arrowleft'),right=keys.has('d')||keys.has('arrowright');
  if(throttle)speed+= (speed<0?17:10.5)*dt;
@@ -437,8 +520,12 @@ scene.onBeforeRenderObservable.add(()=>{
  let onRoad=false;
  for(const r of roadZones){const dx=nextX-r.x,dz=nextZ-r.z;if(Math.abs(dx)>r.d+r.w+8||Math.abs(dz)>r.d+r.w+8)continue;const lx=dx*Math.cos(r.r)-dz*Math.sin(r.r),lz=dx*Math.sin(r.r)+dz*Math.cos(r.r);if(Math.abs(lx)<r.w*.5+2.2&&Math.abs(lz)<r.d*.5+2.2){onRoad=true;break;}}
  if(!onRoad&&!hitBuilding)speed*=Math.pow(.982,dt*60);
- car.position.y=.87+Math.sin(now*.012)*.012*Math.min(1,Math.abs(speed)/12);
- chassis.rotation.z=-steer*Math.min(1,Math.abs(speed)/18)*.045;
+ const groundY=onRoad?roadLevelAt(car.position.x,car.position.z)+.19:terrainHeightAt(car.position.x,car.position.z)+.035;
+ car.position.y=groundY+Math.sin(now*.012)*.012*Math.min(1,Math.abs(speed)/12);
+ car.rotation.z=-steer*Math.min(1,Math.abs(speed)/18)*.035;
+ car.rotation.x=(brake? .018 : throttle? -.009 : 0)*Math.min(1,Math.abs(speed)/18);
+ if(flightAirliner){const t=now*.00011;flightAirliner.position.x=160+Math.cos(t)*210;flightAirliner.position.z=115+Math.sin(t)*145;flightAirliner.position.y=105+Math.sin(t*1.7)*4;flightAirliner.rotation.y=Math.atan2(-210*Math.sin(t),145*Math.cos(t));}
+ waterBump.uOffset=(waterBump.uOffset+dt*.003)%1;waterBump.vOffset=(waterBump.vOffset-dt*.0017+1)%1;
  steeringPivots.forEach(p=>p.rotation.y=steer*.46);
  wheelMeshes.forEach(w=>w.rotation.x+=speed*dt*1.45);
  hudTimer+=dt;if(hudTimer>.12){const area=Math.abs(car.position.x)>90?'CITY DISTRICT':Math.abs(car.position.z)>150?'GREEN HIGHLANDS':'COASTAL HIGHWAY';document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);document.getElementById('gear').textContent=speed<-.5?'R':speed>.5?'D':'N';document.getElementById('area').textContent=area;document.getElementById('bottomArea').textContent='◉ '+area;if(document.getElementById('map').classList.contains('open'))drawWorldMap();hudTimer=0}
