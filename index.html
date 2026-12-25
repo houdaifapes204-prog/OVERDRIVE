@@ -365,7 +365,6 @@ const building=(root,x,z,w,d,h,idx)=>{
    }
   }
  }
- }
  // Architectural depth: restrained podium, roof coping and facade-mounted balconies.
  const podium=BABYLON.MeshBuilder.CreateBox('building-stone-podium',{width:w+.55,height:.42,depth:d+.55},scene);
  podium.position.set(x,ground+.22,z);podium.material=concrete;attach(podium,root);
