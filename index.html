@@ -84,7 +84,7 @@ roadLine.emissiveColor=new BABYLON.Color3(.055,.05,.035);
 const terrainHeightAt=(x,z)=>{
  const land=landScore(x,z),bays=bayScore(x,z),edge=land-Math.max(0,bays)*1.55;
  const shore=clamp((edge+.085)*5.2,0,1),urban=Math.exp(-((x/300)**2+(z/240)**2)*1.8);
- const low=.16+.22*Math.sin(x*.012)*Math.cos(z*.014)+.08*Math.sin((x+z)*.031);
+ const low=.13+.19*Math.sin(x*.012)*Math.cos(z*.014)+.075*Math.sin((x+z)*.031)+.035*Math.sin(x*.057+z*.021)*Math.cos(z*.049-x*.018);
  const mountains=hill(x,z,-95,365,210,135,112)+hill(x,z,110,390,205,145,158)+hill(x,z,320,295,150,155,92)+hill(x,z,-400,5,105,170,42)+hill(x,z,-310,-225,120,95,19)+hill(x,z,365,55,95,145,28)+hill(x,z,210,300,115,90,24);
  return -5.2+shore*(5.35+low*(1-urban*.8)+mountains);
 };
@@ -247,14 +247,15 @@ const facadePalette=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a'
 const makeFacadeTexture=(name,base,seed)=>{const tex=new BABYLON.DynamicTexture(name,{width:256,height:256},scene,false),ctx=tex.getContext();ctx.fillStyle=base;ctx.fillRect(0,0,256,256);let k=seed;const rnd=()=>{k=(k*1664525+1013904223)>>>0;return k/4294967296};ctx.fillStyle='rgba(20,29,34,.34)';for(let y=10;y<250;y+=28){for(let x=9;x<250;x+=25){const w=12+rnd()*5,h=12+rnd()*6;ctx.fillRect(x,y,w,h);ctx.fillStyle=`rgba(${80+Math.floor(rnd()*55)},${126+Math.floor(rnd()*55)},${143+Math.floor(rnd()*52)},.62)`;ctx.fillRect(x+2,y+2,w-4,h-4);ctx.fillStyle='rgba(20,29,34,.34)';}}ctx.fillStyle='rgba(255,255,255,.08)';for(let y=0;y<256;y+=64)ctx.fillRect(0,y,256,2);tex.update(false);return tex;};
 const facadeTextures=facades.map((m,i)=>{m.diffuseTexture=makeFacadeTexture('facade-windows-'+i,facadePalette[i],i*31+7);m.diffuseColor=new BABYLON.Color3(1,1,1);m.specularColor=new BABYLON.Color3(.12,.14,.16);m.specularPower=28;return m.diffuseTexture;});
 towerMats.forEach((m,i)=>{m.diffuseTexture=makeFacadeTexture('tower-windows-'+i,['#43565e','#53666b','#64767a','#465b66'][i],i*71+17);m.diffuseColor=new BABYLON.Color3(1,1,1);m.specularColor=new BABYLON.Color3(.2,.24,.27);m.specularPower=48;});
-const building=(root,x,z,w,d,h,idx)=>{buildingColliders.push({x,z,hw:w*.56,hd:d*.56});let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){const crown=BABYLON.MeshBuilder.CreateBox('tower-roof-crown',{width:w*.72,height:Math.min(5,h*.08),depth:d*.72},scene);crown.position.set(x,h+.8,z);crown.material=towerMats[(idx+1)%towerMats.length];attach(crown,root);for(let k=1;k<4;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-floor-band',{width:w+.06,height:.16,depth:d+.06},scene);band.position.set(x,h*k/4,z);band.material=towerGlass;attach(band,root)}}else{const parapet=BABYLON.MeshBuilder.CreateBox('building-roof-parapet',{width:w*.94,height:.42,depth:d*.94},scene);parapet.position.set(x,h+.42,z);parapet.material=roof;attach(parapet,root)}};
+const nearRoad=(x,z,pad=8)=>{for(const r of roadZones){const dx=x-r.x,dz=z-r.z;if(Math.abs(dx)>r.d*.5+pad+r.w||Math.abs(dz)>r.d*.5+pad+r.w)continue;const lx=dx*Math.cos(r.r)-dz*Math.sin(r.r),lz=dx*Math.sin(r.r)+dz*Math.cos(r.r);if(Math.abs(lx)<r.w*.5+pad&&Math.abs(lz)<r.d*.5+pad)return true;}return false;};
+const building=(root,x,z,w,d,h,idx)=>{if(nearRoad(x,z,Math.max(7,Math.min(w,d)*.55)))return;buildingColliders.push({x,z,hw:w*.56,hd:d*.56});let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){const crown=BABYLON.MeshBuilder.CreateBox('tower-roof-crown',{width:w*.72,height:Math.min(5,h*.08),depth:d*.72},scene);crown.position.set(x,h+.8,z);crown.material=towerMats[(idx+1)%towerMats.length];attach(crown,root);for(let k=1;k<4;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-floor-band',{width:w+.06,height:.16,depth:d+.06},scene);band.position.set(x,h*k/4,z);band.material=towerGlass;attach(band,root)}}else{const parapet=BABYLON.MeshBuilder.CreateBox('building-roof-parapet',{width:w*.94,height:.42,depth:d*.94},scene);parapet.position.set(x,h+.42,z);parapet.material=roof;attach(parapet,root)}};
 for(let x=-180;x<=180;x+=28)for(let z=-145;z<=145;z+=30){
  if(Math.abs(x)<18||Math.abs(z+8)<16)continue;
  let core=Math.abs(x)<112&&Math.abs(z)<100;
  let w=core?10+rand()*9:10+rand()*12,d=10+rand()*11;
  let h=core?28+rand()*78:8+rand()*25;
  if(Math.abs(x)<55&&Math.abs(z)<55)h=48+rand()*68;
- building(downtown,x+(rand()-.5)*6,z+(rand()-.5)*6,w,d,h,Math.floor(rand()*7));
+ building(downtown,x+(rand()-.5)*11,z+(rand()-.5)*12,w,d,h,Math.floor(rand()*7));
 }
 for(let i=0;i<90;i++){
  let x=-420+rand()*190,z=-285+rand()*520;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;if(Math.abs(x+330)<115&&Math.abs(z+110)<170)continue;
