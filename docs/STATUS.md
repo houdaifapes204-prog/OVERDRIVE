@@ -166,3 +166,13 @@
 - [ ] Measure FPS, cockpit framing, water visibility and edge collisions on the Condor NOVA 60i.
 
 **Performance caveat:** Babylon.js visibility culling prevents distant chunks from rendering, and the aircraft download is proximity-gated. Procedural world meshes are still generated at startup; this is not yet full geometry memory streaming. 480p is the initial render target, not a guaranteed fixed output if the adaptive controller needs to reduce resolution for FPS.
+
+
+## Rotated collision footprint and FPS-aware visibility (2026-12-25)
+- [x] Rotate the vehicle's off-road footprint samples with the car heading instead of testing an axis-aligned rectangle.
+- [x] Sample the centre, four corners and four edge midpoints before allowing off-road movement, reducing the chance of the vehicle slipping through angled shoreline boundaries.
+- [x] Scale district and vegetation visibility ranges down as the adaptive renderer lowers resolution under load.
+- [x] Add small enter/exit hysteresis to chunk visibility to reduce rapid popping near range limits.
+- [ ] Verify collision behaviour on steep edges and compare FPS on the Condor NOVA 60i.
+
+**Limitations:** Road-centred movement retains the existing road safety path; this change improves off-road checks but is not a full rigid-body physics engine. FPS-aware visibility hides meshes from rendering; it does not unload already-created geometry from memory.
