@@ -311,13 +311,31 @@ const building=(root,x,z,w,d,h,idx)=>{
  if(nearRoad(x,z,Math.max(8,Math.min(w,d)*.55)))return;
  const ground=terrainHeightAt(x,z);
  buildingColliders.push({x,z,hw:w*.56,hd:d*.56});
+ const facade=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];
  const b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);
- b.position.set(x,ground+h*.5,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);
+ b.position.set(x,ground+h*.5,z);b.material=facade;attach(b,root);
  const door=BABYLON.MeshBuilder.CreateBox('city-entry-door',{width:1.45,height:2.15,depth:.075},scene);
  door.position.set(x,ground+1.08,z+d*.5+.045);door.material=dark;attach(door,root);
+ // Architectural depth: restrained podium, roof coping and facade-mounted balconies.
+ const podium=BABYLON.MeshBuilder.CreateBox('building-stone-podium',{width:w+.55,height:.42,depth:d+.55},scene);
+ podium.position.set(x,ground+.22,z);podium.material=concrete;attach(podium,root);
+ const coping=BABYLON.MeshBuilder.CreateBox('building-roof-coping',{width:w+.38,height:.38,depth:d+.38},scene);
+ coping.position.set(x,ground+h+.19,z);coping.material=roof;attach(coping,root);
+ if(h>18){
+  const floors=Math.min(4,Math.max(2,Math.floor(h/12)));
+  for(let floor=1;floor<floors;floor++){
+   const by=ground+floor*(h/floors);
+   const balcony=BABYLON.MeshBuilder.CreateBox('apartment-balcony-slab',{width:w*.72,height:.13,depth:.82},scene);
+   balcony.position.set(x,by,z+d*.5+.39);balcony.material=roadCurb;attach(balcony,root);
+   const rail=BABYLON.MeshBuilder.CreateBox('balcony-glass-railing',{width:w*.68,height:.62,depth:.055},scene);
+   rail.position.set(x,by+.37,z+d*.5+.77);rail.material=glass;attach(rail,root);
+  }
+ }
  if(h>28){
   const crown=BABYLON.MeshBuilder.CreateBox('tower-roof-crown',{width:w*.72,height:Math.min(3.5,h*.055),depth:d*.72},scene);
   crown.position.set(x,ground+h+.35,z);crown.material=towerMats[(idx+1)%towerMats.length];attach(crown,root);
+  const hvac=BABYLON.MeshBuilder.CreateBox('rooftop-ventilation-unit',{width:w*.28,height:1.35,depth:d*.24},scene);
+  hvac.position.set(x-w*.18,ground+h+1.05,z-d*.12);hvac.material=guardrailMetal;attach(hvac,root);
  }
 };
 const cityLots=[
