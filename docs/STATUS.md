@@ -152,3 +152,17 @@
 - [ ] Measure FPS after this pass on the Condor NOVA 60i and adjust the ECO scale from the new on-screen counter.
 
 **Performance caveat:** low-end mode trades some small details and real-time shadows for a stable, readable world. Building geometry and district visibility remain; this update does not introduce full GPU/CPU asset streaming or guarantee a particular FPS.
+
+
+## 480p mobile pass, camera modes and near-field world loading (2026-12-25)
+- [x] Set the mobile render target to approximately 480 vertical pixels on the phone viewport; if FPS remains below 24, adaptive scaling can lower the internal resolution further for stability.
+- [x] Added a visible camera-mode button to switch between the exterior chase camera and an in-car cockpit camera.
+- [x] Added a simple dashboard and steering wheel to the procedural fallback vehicle; cockpit look can be adjusted by dragging the view.
+- [x] Increased the fallback vehicle scale slightly and raised the imported sedan target size from 4.45m to 4.6m.
+- [x] Improved sea coverage and blue water shading, and reduced the specular sharpness for a calmer surface.
+- [x] Tightened terrain safety checks to sample the car centre and all four footprint corners before allowing movement off-road; this should prevent edge/shoreline drop-through.
+- [x] Tightened district, vegetation, palm/rock and airport visibility ranges; chunks behind the driving direction are hidden except when close.
+- [x] Delayed the higher-detail airport airliner download until the player is within 330 world units of the airport; the lightweight fallback aircraft remains available.
+- [ ] Measure FPS, cockpit framing, water visibility and edge collisions on the Condor NOVA 60i.
+
+**Performance caveat:** Babylon.js visibility culling prevents distant chunks from rendering, and the aircraft download is proximity-gated. Procedural world meshes are still generated at startup; this is not yet full geometry memory streaming. 480p is the initial render target, not a guaranteed fixed output if the adaptive controller needs to reduce resolution for FPS.
