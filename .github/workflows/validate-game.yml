@@ -29,6 +29,18 @@ jobs:
           scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.IGNORECASE | re.DOTALL)
           if not scripts:
               raise SystemExit("No inline scripts found")
+
+          ids = re.findall(r'\bid=["\\']([^"\\']+)["\\']', html)
+          duplicates = sorted({item for item in ids if ids.count(item) > 1})
+          if duplicates:
+              raise SystemExit("Duplicate HTML ids: " + ", ".join(duplicates))
+
+          refs = re.findall(r'getElementById\(["\\']([^"\\']+)["\\']\)', html)
+          missing = sorted(set(refs) - set(ids))
+          if missing:
+              raise SystemExit("Missing DOM ids: " + ", ".join(missing))
+
+          print(f"DOM check passed: {len(ids)} unique ids, {len(set(refs))} references")
           for index, script in enumerate(scripts):
               Path(f"/tmp/overdrive-{index}.js").write_text(script, encoding="utf-8")
           print(f"Extracted {len(scripts)} script blocks")
