@@ -342,14 +342,27 @@ const building=(root,x,z,w,d,h,idx)=>{
  // Repeated inset glazing gives each facade readable floor-by-floor detail at low draw-call cost.
  const rows=Math.max(2,Math.min(6,Math.floor(h/5.2)));
  const cols=Math.max(2,Math.min(5,Math.floor(w/4.1)));
+ const sideCols=Math.max(2,Math.min(5,Math.floor(d/4.1)));
  for(let row=0;row<rows;row++){
   const wy=ground+3.35+row*((Math.max(4,h-5.2))/Math.max(1,rows-1));
   if(wy>ground+h-1.6)continue;
   for(let col=0;col<cols;col++){
    const wx=x+(col-(cols-1)*.5)*(w/(cols+0.35));
-   const win=cityWindowPrototype.createInstance('city-facade-window');
-   win.position.set(wx,wy,z+d*.5+.065);win.parent=root;win.isPickable=false;
+   for(const face of [-1,1]){
+    const win=cityWindowPrototype.createInstance('city-facade-window');
+    win.position.set(wx,wy,z+face*(d*.5+.065));win.rotation.y=face<0?Math.PI:0;
+    win.parent=root;win.isPickable=false;
+   }
   }
+  for(let col=0;col<sideCols;col++){
+   const wz=z+(col-(sideCols-1)*.5)*(d/(sideCols+0.35));
+   for(const face of [-1,1]){
+    const win=cityWindowPrototype.createInstance('city-side-window');
+    win.position.set(x+face*(w*.5+.065),wy,wz);win.rotation.y=face*Math.PI*.5;
+    win.parent=root;win.isPickable=false;
+   }
+  }
+ }
  }
  // Architectural depth: restrained podium, roof coping and facade-mounted balconies.
  const podium=BABYLON.MeshBuilder.CreateBox('building-stone-podium',{width:w+.55,height:.42,depth:d+.55},scene);
