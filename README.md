@@ -18,6 +18,8 @@ The uploaded `assets/sample.glb` is retained in the repository as an archive. Th
 ## Visual and performance systems
 The environment includes a procedural sky dome, sun halo, image-based lighting, textured water/grass/sand/asphalt, instanced meadow grass and coastal palms, shoreline rocks, and an expanded airport with terminal, control tower, hangar, runway lights and aircraft. Render resolution adapts to measured frame rate. Current district and vegetation visibility use distance/forward culling, not full memory-unloading chunks.
 
+## Driving, camera and nearby-zone optimization
+Road and building collision checks use a local spatial grid, so each driving update queries nearby records instead of scanning the complete road/building lists. Driving is blocked at unsafe shoreline/water edges; basic building collision response remains active. The chase camera tracks a point above the vehicle even after the external sedan loads. Drag the open 3D view to orbit the camera; double-tap to reset it. The renderer enables edge anti-aliasing and adapts internal resolution to measured frame rate.
 ## Not finished yet
 True chunk loading/unloading, detailed authored city buildings, refined suspension/tyre physics, save data and target-phone performance profiling remain pending. The world is procedural geometry, not photorealistic scanned terrain.
 
