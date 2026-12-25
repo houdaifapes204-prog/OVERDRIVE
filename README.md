@@ -10,7 +10,7 @@ Open [the game](https://houdaifapes204-prog.github.io/OVERDRIVE/) after GitHub P
 - Keyboard: WASD or arrow keys.
 
 ## Current world prototype
-A large procedural coastal region with bays, waterfront districts, a central high-rise skyline, low-rise neighborhoods, winding roads, bay bridges, a mountain spine, forest belt, beaches, commercial harbor and airport runway/terminal area. District visibility is distance-based to reduce distant draw load.
+A large procedural coastal region with bays, waterfront districts, a central high-rise skyline, winding spline-based coastal roads, curved downtown streets, marked road shoulders, sidewalks and guardrails, a mountain spine, forest belt, beaches, commercial harbor and airport runway/terminal area. District visibility is distance-based to reduce distant draw load.
 
 ## Supplied vehicle
 The user's blue sedan model is stored at `assets/sample.glb` and is loaded automatically through Babylon.js GLB support. If the model cannot load, a procedural fallback vehicle remains available.
