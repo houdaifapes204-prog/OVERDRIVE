@@ -34,6 +34,9 @@ globalThis.__babylonReady=new Promise((resolve,reject)=>{
 globalThis.__babylonReady.then(()=>{
 try{
 (()=>{
+// Hoisted deterministic random generator: available before any procedural world code.
+let seed=9173;
+function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
 const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});engine.setHardwareScalingLevel(Math.max(1,Math.min(1.18,globalThis.devicePixelRatio*.38)));
 const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.52,.69,.78,1);scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=1.08;scene.imageProcessingConfiguration.contrast=1.18;scene.skipPointerMovePicking=true;
 const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,6,-16),scene);scene.activeCamera=camera;camera.radius=16;camera.heightOffset=6.3;camera.rotationOffset=180;camera.cameraAcceleration=.035;camera.maxCameraSpeed=9;camera.lowerRadiusLimit=11;camera.upperRadiusLimit=23;
@@ -74,7 +77,7 @@ island.setVerticesData(BABYLON.VertexBuffer.ColorKind,terrainColors,false,4);gra
 // Stable seeded world generation is declared before every procedural prop uses it.
 
 const roadZones=[],buildingColliders=[];
-let seed=9173;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+// Random generator is initialized at the start of the scene initializer.
 const chunks=[];
 const makeChunk=(name,x,z,range)=>{let root=new BABYLON.TransformNode(name,scene);chunks.push({root,x,z,range,enabled:true});return root};
 const downtown=makeChunk('chunk-central-metropolis',0,0,650),westTown=makeChunk('chunk-west-waterfront',-330,-115,470),eastTown=makeChunk('chunk-east-peninsula',350,135,500),northTown=makeChunk('chunk-north-coast',-80,370,460),airportChunk=makeChunk('chunk-airport',420,-265,470),forestChunk=makeChunk('chunk-highland-forest',-100,400,520);
