@@ -42,7 +42,7 @@ try{
 let seed=9173;
 function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
 const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});
-let qualityScale=Math.max(1.68,Math.min(2.15,(window.innerHeight||800)/480));
+let qualityScale=Math.max(.75,Math.min(2.15,(window.innerHeight||480)/480));
 const applyRenderScale=()=>engine.setHardwareScalingLevel(qualityScale);
 applyRenderScale();
 let nextQualityCheck=performance.now()+1300,nextPerfUpdate=performance.now()+900;
