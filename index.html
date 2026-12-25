@@ -4,10 +4,12 @@
 <style>
 .renderError{display:none;position:absolute;z-index:20;left:12px;right:12px;top:145px;padding:12px 14px;border:1px solid #ffb02e;border-radius:9px;background:#12191df2;color:#ffe0a1;font:12px/1.6 'IBM Plex Sans',sans-serif;white-space:normal;direction:rtl;text-align:right}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#14252a;color:#f4f5f0;font-family:'IBM Plex Sans',sans-serif;touch-action:none}#renderCanvas{position:absolute;inset:0;width:100%;height:100%;outline:0;touch-action:none}.top{position:absolute;z-index:2;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 13px) 16px 12px;display:flex;align-items:center;background:linear-gradient(#071014c9,transparent)}.brand{margin-right:auto;display:flex;gap:10px;align-items:center}.mark{border:1px solid #ffb02e;color:#ffb02e;border-radius:8px;padding:3px 8px;font:800 22px 'Bricolage Grotesque'}.brand b{display:block;letter-spacing:.15em;font:800 14px 'Bricolage Grotesque'}.brand small,.status,.mapBtn,.hud small,.bottom{font:9px 'IBM Plex Mono';letter-spacing:.1em;color:#c0cfca}.brand small{color:#9baaa5}.status{margin-right:14px}.status i{display:inline-block;width:6px;height:6px;background:#70d7a0;border-radius:50%;margin-right:6px}.mapBtn{background:#111c20bb;color:white;border:1px solid #ffffff55;border-radius:7px;padding:10px}.hud{position:absolute;z-index:2;top:76px;left:14px;display:flex;align-items:center;gap:12px;padding:10px 12px;background:#091318c9;border:1px solid #ffffff35;border-radius:10px;backdrop-filter:blur(8px)}.hud small{display:block;font-size:8px}.speed{font:600 27px 'IBM Plex Mono'}.speed em{font-size:9px;color:#adbbb5;font-style:normal}.gear{font:600 20px 'IBM Plex Mono';color:#ffb02e;border-left:1px solid #ffffff35;padding-left:12px}.area{border-left:1px solid #ffffff35;padding-left:12px;max-width:112px}.area b{display:block;font:600 9px 'IBM Plex Mono';margin-top:4px}.intro{position:absolute;z-index:2;left:7%;top:32%;max-width:300px;text-shadow:0 2px 20px #000}.intro.hide{display:none}.eyebrow{font:10px 'IBM Plex Mono';letter-spacing:.2em;color:#ffc15a}.intro h1{font:800 clamp(50px,13vw,82px)/.82 'Bricolage Grotesque';letter-spacing:-.06em;margin:14px 0}.intro h1 span{color:#ffb02e}.intro p{font-size:12px;color:#e1e8e3}.start{pointer-events:auto;background:#ffb02e;border:0;border-radius:6px;padding:13px 18px;font:700 11px 'IBM Plex Mono';letter-spacing:.1em}.controls{position:absolute;z-index:3;bottom:calc(env(safe-area-inset-bottom) + 38px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.group{display:flex;gap:8px}.controls button{height:54px;min-width:55px;border:1px solid #ffffff55;border-radius:11px;background:#0a171cc9;color:white;font:700 12px 'IBM Plex Mono';touch-action:none}.controls .gas{min-width:112px;background:#ffb02e;color:#201707;border-color:#ffca70}.controls .brake{color:#ffc0b7}.bottom{position:absolute;z-index:2;bottom:calc(env(safe-area-inset-bottom) + 10px);left:15px;right:15px;display:flex;justify-content:space-between;gap:8px;font-size:8px;text-shadow:0 1px 5px #000}.bottom #perf{color:#ffcf81;font-weight:600;white-space:nowrap}.map{display:none;position:absolute;z-index:5;right:12px;top:70px;width:min(280px,80vw);padding:12px;background:#091318ed;border:1px solid #ffffff44;border-radius:10px}.map.open{display:block}.map canvas{width:100%;height:auto;background:#276c79;border-radius:6px}.map p{font-size:10px;color:#b5c4be}
+.boot{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:linear-gradient(155deg,#10242a,#182e2d 55%,#263729);transition:opacity .45s ease,visibility .45s ease}.boot.ready{opacity:0;visibility:hidden;pointer-events:none}.bootCard{width:min(78vw,310px);padding:25px;border:1px solid #ffffff30;border-radius:15px;background:#081317d9;box-shadow:0 16px 50px #0008;text-align:center}.bootMark{font:800 22px "Bricolage Grotesque";letter-spacing:.16em;color:#ffbd54}.bootTitle{margin:15px 0 12px;font:700 11px "IBM Plex Mono";letter-spacing:.15em;color:#eff3e8}.bootTrack{height:5px;overflow:hidden;border-radius:9px;background:#344347}.bootTrack i{display:block;width:36%;height:100%;border-radius:9px;background:#ffb02e;animation:bootMove 1.2s ease-in-out infinite alternate}@keyframes bootMove{from{transform:translateX(0)}to{transform:translateX(180%)}}.bootHint{margin-top:12px;font:8px "IBM Plex Mono";letter-spacing:.08em;color:#9fb2a8}
 @media(max-width:500px){.status{display:none}.intro{top:31%}.hud{top:70px}.controls{bottom:calc(env(safe-area-inset-bottom) + 32px)}.controls button{height:51px;min-width:51px}.controls .gas{min-width:104px}.bottom{font-size:7px}}
 </style></head><body>
 <canvas id="renderCanvas"></canvas><div id="renderError" class="renderError"></div><header class="top"><div class="brand"><span class="mark">O</span><div><b>OVERDRIVE</b><small>OPEN WORLD / EARLY ACCESS</small></div></div><div class="status"><i></i>3D WORLD ONLINE</div><button class="mapBtn" id="mapToggle">▦ MAP</button></header>
 <section class="hud"><div><small>VEHICLE SPEED</small><div class="speed"><span id="speed">0</span><em> KM/H</em></div></div><div class="gear" id="gear">N</div><div class="area"><small>LOCATION</small><b id="area">COASTAL HIGHWAY</b></div></section>
+<div class="boot" id="boot"><div class="bootCard"><div class="bootMark">OVERDRIVE</div><div class="bootTitle">LOADING WORLD</div><div class="bootTrack"><i></i></div><div class="bootHint">PREPARING TERRAIN · CITY · VEHICLE</div></div></div>
 <section class="intro" id="intro"><div class="eyebrow">THE WORLD IS YOURS</div><h1>DRIVE<br><span>BEYOND.</span></h1><p>A new open road. A world waiting to be explored.</p><button class="start" id="start">START ENGINE ↗</button></section>
 <div class="controls"><div class="group"><button data-key="a">◀</button><button data-key="d">▶</button></div><div class="group"><button class="brake" data-key="s">BRAKE / REV</button><button class="gas" data-key="w">ACCELERATE ＋</button></div></div>
 <div class="bottom"><span id="bottomArea">◉ COASTAL HIGHWAY</span><span id="perf">FPS --</span><span>DRAG: CAMERA · DOUBLE TAP: RESET</span></div>
@@ -37,30 +39,26 @@ try{
 // Hoisted deterministic random generator: available before any procedural world code.
 let seed=9173;
 function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false,antialias:true,powerPreference:'high-performance'});
-const deviceScale=Math.min(2.5,Math.max(1,window.devicePixelRatio||1));
-let qualityScale=deviceScale>=1.5?1.14:1.04;
-const applyRenderScale=()=>engine.setHardwareScalingLevel(qualityScale/deviceScale);
+const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});
+let qualityScale=1.22;
+const applyRenderScale=()=>engine.setHardwareScalingLevel(qualityScale);
 applyRenderScale();
-let nextQualityCheck=performance.now()+2200,nextPerfUpdate=performance.now()+900;
-const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.52,.69,.78,1);scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=1.08;scene.imageProcessingConfiguration.contrast=1.18;scene.skipPointerMovePicking=true;
+let nextQualityCheck=performance.now()+1300,nextPerfUpdate=performance.now()+900;
+const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.52,.69,.78,1);scene.imageProcessingConfiguration.toneMappingEnabled=false;scene.imageProcessingConfiguration.exposure=1;scene.skipPointerMovePicking=true;
 const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,6,-16),scene);scene.activeCamera=camera;camera.radius=14;camera.heightOffset=5.4;camera.rotationOffset=180;camera.cameraAcceleration=.065;camera.maxCameraSpeed=12;camera.lowerRadiusLimit=10;camera.upperRadiusLimit=21;
-const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.58;hemi.groundColor=new BABYLON.Color3(.22,.25,.20);const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.65;sun.shadowMinZ=1;sun.shadowMaxZ=320;
-const shadowGen=new BABYLON.ShadowGenerator(1024,sun);shadowGen.usePercentageCloserFiltering=true;shadowGen.filteringQuality=BABYLON.ShadowGenerator.QUALITY_LOW;shadowGen.bias=.00065;shadowGen.normalBias=.018;
+const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.92;hemi.groundColor=new BABYLON.Color3(.42,.46,.34);const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.12;sun.shadowMinZ=1;sun.shadowMaxZ=260;
+const shadowGen=new BABYLON.ShadowGenerator(512,sun);shadowGen.usePercentageCloserFiltering=false;shadowGen.bias=.001;shadowGen.normalBias=.025;scene.shadowsEnabled=false;
 try{
  const studioEnv=BABYLON.CubeTexture.CreateFromPrefilteredData("https://assets.babylonjs.com/core/environments/environmentSpecular.env",scene);
- scene.environmentTexture=studioEnv;scene.environmentIntensity=.82;
+ scene.environmentTexture=studioEnv;scene.environmentIntensity=.48;
 }catch(envError){console.warn("Environment reflection texture unavailable:",envError);}
 
 const mat=(n,c)=>{let m=new BABYLON.StandardMaterial(n,scene);m.diffuseColor=BABYLON.Color3.FromHexString(c);m.specularColor=new BABYLON.Color3(.12,.12,.12);return m};
 const grass=mat('grass','#ffffff'),sand=mat('sand','#ffffff'),asphalt=mat('asphalt','#ffffff'),line=mat('lines','#f0eee3'),sea=mat('sea','#2e8495'),concrete=mat('concrete','#7d8582'),glass=mat('glass','#6f9ca7'),tire=mat('rubber','#171b1c'),dark=mat('dark','#17242b'),amber=mat('amber','#e8a12a'),treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('rock','#777b75');
 const bridgeMat=mat('bridge-concrete','#777f80');bridgeMat.specularColor=new BABYLON.Color3(.18,.18,.17);
-const noiseTexture=(name,baseColor,scale,seed)=>{const tex=new BABYLON.DynamicTexture(name,{width:384,height:384},scene,false),ctx=tex.getContext();ctx.fillStyle=baseColor;ctx.fillRect(0,0,256,256);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};for(let i=0;i<6500;i++){const v=Math.floor(35+rnd()*90);ctx.fillStyle=`rgba(${v},${v},${v},${.045+rnd()*.12})`;ctx.fillRect(rnd()*256,rnd()*256,1+rnd()*3,1+rnd()*3)}tex.update(false);tex.wrapU=BABYLON.Texture.WRAP_ADDRESSMODE;tex.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;tex.anisotropicFilteringLevel=8;tex.uScale=scale;tex.vScale=scale;return tex;};
-grass.diffuseTexture=noiseTexture('grass-grain','#65764a',10,41);sand.diffuseTexture=noiseTexture('sand-grain','#bdaa7b',8,77);asphalt.diffuseTexture=noiseTexture('asphalt-grain','#303438',5,99);asphalt.specularColor=new BABYLON.Color3(.035,.035,.035);asphalt.specularPower=18;sand.specularColor=new BABYLON.Color3(.08,.07,.05);sea.specularColor=new BABYLON.Color3(.62,.72,.78);sea.specularPower=128;sea.diffuseColor=new BABYLON.Color3(.58,.78,.82);sea.alpha=.97;sea.backFaceCulling=false;
-const waterBump=noiseTexture('water-normal-detail','#808080',14,271);sea.bumpTexture=waterBump;waterBump.level=.22;
-grass.bumpTexture=noiseTexture('grass-surface-bump','#808080',9,351);grass.bumpTexture.level=.12;
-sand.bumpTexture=noiseTexture('sand-surface-bump','#808080',12,461);sand.bumpTexture.level=.18;
-asphalt.bumpTexture=noiseTexture('asphalt-surface-bump','#808080',8,571);asphalt.bumpTexture.level=.14;
+const noiseTexture=(name,baseColor,scale,seed)=>{const tex=new BABYLON.DynamicTexture(name,{width:256,height:256},scene,false),ctx=tex.getContext();ctx.fillStyle=baseColor;ctx.fillRect(0,0,256,256);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};for(let i=0;i<1900;i++){const v=Math.floor(45+rnd()*85);ctx.fillStyle=`rgba(${v},${v},${v},${.035+rnd()*.10})`;ctx.fillRect(rnd()*256,rnd()*256,1+rnd()*2,1+rnd()*2)}tex.update(false);tex.wrapU=BABYLON.Texture.WRAP_ADDRESSMODE;tex.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;tex.anisotropicFilteringLevel=2;tex.uScale=scale;tex.vScale=scale;return tex;};
+grass.diffuseTexture=noiseTexture('grass-grain','#91a96a',10,41);sand.diffuseTexture=noiseTexture('sand-grain','#c9b887',8,77);asphalt.diffuseTexture=noiseTexture('asphalt-grain','#46494b',5,99);asphalt.specularColor=new BABYLON.Color3(.035,.035,.035);asphalt.specularPower=18;sand.specularColor=new BABYLON.Color3(.08,.07,.05);sea.specularColor=new BABYLON.Color3(.62,.72,.78);sea.specularPower=128;sea.diffuseColor=new BABYLON.Color3(.58,.78,.82);sea.alpha=.97;sea.backFaceCulling=false;
+const waterBump=null;sea.bumpTexture=null;grass.bumpTexture=null;sand.bumpTexture=null;asphalt.bumpTexture=null;
 grass.specularColor=new BABYLON.Color3(.045,.05,.035);
 
 scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.00019;scene.fogColor=new BABYLON.Color3(.58,.73,.79);
@@ -95,7 +93,7 @@ let ocean=BABYLON.MeshBuilder.CreateGround('ocean',{width:2600,height:2200,subdi
 const ellipse=(x,z,cx,cz,rx,rz)=>1-Math.sqrt(((x-cx)/rx)**2+((z-cz)/rz)**2);
 const landScore=(x,z)=>Math.max(ellipse(x,z,0,0,455,330),ellipse(x,z,300,145,350,250),ellipse(x,z,-90,340,300,205),ellipse(x,z,25,-365,360,175),ellipse(x,z,-420,-145,205,180),ellipse(x,z,445,-225,190,185));
 const bayScore=(x,z)=>Math.max(ellipse(x,z,-175,5,145,205),ellipse(x,z,80,-190,138,112),ellipse(x,z,265,-72,170,92),ellipse(x,z,55,245,112,78));
-let island=BABYLON.MeshBuilder.CreateGround('OVERDRIVE-coastland',{width:1500,height:1200,subdivisions:190},scene),p=island.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+let island=BABYLON.MeshBuilder.CreateGround('OVERDRIVE-coastland',{width:1500,height:1200,subdivisions:128},scene),p=island.getVerticesData(BABYLON.VertexBuffer.PositionKind);
 const hill=(x,z,cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2)*1.35);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const terrainColors=[];
@@ -111,7 +109,7 @@ for(let i=0;i<p.length;i+=3){
  let height=low*(1-urban*.8)+mountains;
  p[i+1]=-5.2+shore*(5.35+height);
  let h=p[i+1];
- let c=h>72?new BABYLON.Color4(.42,.43,.42,1):h>30?new BABYLON.Color4(.40,.46,.38,1):h>12?new BABYLON.Color4(.39,.49,.34,1):h<.7?new BABYLON.Color4(.74,.69,.53,1):new BABYLON.Color4(.34,.47,.29,1);
+ let c=h>72?new BABYLON.Color4(.78,.80,.77,1):h>30?new BABYLON.Color4(.74,.79,.69,1):h>12?new BABYLON.Color4(.76,.84,.66,1):h<.7?new BABYLON.Color4(.94,.84,.65,1):new BABYLON.Color4(.72,.84,.59,1);
  terrainColors.push(c.r,c.g,c.b,c.a);
 }
 island.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);
@@ -310,13 +308,13 @@ for(let i=8;i<coastToCity.length-8;i+=18){
 }
 const facades=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a','#656e70'].map((c,i)=>mat('city-facade-'+i,c));
 const roof=mat('roof-concrete','#454d50'),towerMats=['#53666b','#6e7d7d','#8a9690','#596d75'].map((c,i)=>mat('tower-'+i,c)),towerGlass=mat('tower-glass','#42616b');
-const facadePalette=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a','#656e70'];
+const facadePalette=['#b6beb5','#9eafb5','#d0c1a3','#91a7b1','#c4c3ad','#abc0c4','#929fa3'];
 const makeFacadeTexture=(name,base,seed)=>{const tex=new BABYLON.DynamicTexture(name,{width:256,height:256},scene,false),ctx=tex.getContext();ctx.fillStyle=base;ctx.fillRect(0,0,256,256);let k=seed;const rnd=()=>{k=(k*1664525+1013904223)>>>0;return k/4294967296};ctx.fillStyle='rgba(20,29,34,.34)';for(let y=10;y<250;y+=28){for(let x=9;x<250;x+=25){const w=12+rnd()*5,h=12+rnd()*6;ctx.fillRect(x,y,w,h);ctx.fillStyle=`rgba(${80+Math.floor(rnd()*55)},${126+Math.floor(rnd()*55)},${143+Math.floor(rnd()*52)},.62)`;ctx.fillRect(x+2,y+2,w-4,h-4);ctx.fillStyle='rgba(20,29,34,.34)';}}ctx.fillStyle='rgba(255,255,255,.08)';for(let y=0;y<256;y+=64)ctx.fillRect(0,y,256,2);tex.update(false);return tex;};
-const facadeTextures=facades.map((m,i)=>{m.diffuseTexture=makeFacadeTexture('facade-windows-'+i,facadePalette[i],i*31+7);m.diffuseColor=new BABYLON.Color3(1,1,1);m.specularColor=new BABYLON.Color3(.12,.14,.16);m.specularPower=28;return m.diffuseTexture;});
+const facadeTextures=facades.map((m,i)=>{m.diffuseTexture=makeFacadeTexture('facade-windows-'+i,facadePalette[i],i*31+7);m.diffuseColor=new BABYLON.Color3(1,1,1);m.emissiveColor=new BABYLON.Color3(.10,.10,.10);m.specularColor=new BABYLON.Color3(.08,.09,.10);m.specularPower=18;return m.diffuseTexture;});
 towerMats.forEach((m,i)=>{m.diffuseTexture=makeFacadeTexture('tower-windows-'+i,['#43565e','#53666b','#64767a','#465b66'][i],i*71+17);m.diffuseColor=new BABYLON.Color3(1,1,1);m.specularColor=new BABYLON.Color3(.2,.24,.27);m.specularPower=48;});
 const nearRoad=(x,z,pad=8)=>{for(const r of roadZones){const dx=x-r.x,dz=z-r.z;if(Math.abs(dx)>r.d*.5+pad+r.w||Math.abs(dz)>r.d*.5+pad+r.w)continue;const lx=dx*Math.cos(r.r)-dz*Math.sin(r.r),lz=dx*Math.sin(r.r)+dz*Math.cos(r.r);if(Math.abs(lx)<r.w*.5+pad&&Math.abs(lz)<r.d*.5+pad)return true;}return false;};
-const building=(root,x,z,w,d,h,idx)=>{if(nearRoad(x,z,Math.max(7,Math.min(w,d)*.55)))return;buildingColliders.push({x,z,hw:w*.56,hd:d*.56});let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);if(h>40){shadowGen.addShadowCaster(b);}let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){const crown=BABYLON.MeshBuilder.CreateBox('tower-roof-crown',{width:w*.72,height:Math.min(5,h*.08),depth:d*.72},scene);crown.position.set(x,h+.8,z);crown.material=towerMats[(idx+1)%towerMats.length];attach(crown,root);for(let k=1;k<4;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-floor-band',{width:w+.06,height:.16,depth:d+.06},scene);band.position.set(x,h*k/4,z);band.material=towerGlass;attach(band,root)}}else{const parapet=BABYLON.MeshBuilder.CreateBox('building-roof-parapet',{width:w*.94,height:.42,depth:d*.94},scene);parapet.position.set(x,h+.42,z);parapet.material=roof;attach(parapet,root)}};
-for(let x=-180;x<=180;x+=28)for(let z=-145;z<=145;z+=30){
+const building=(root,x,z,w,d,h,idx)=>{if(nearRoad(x,z,Math.max(7,Math.min(w,d)*.55)))return;buildingColliders.push({x,z,hw:w*.56,hd:d*.56});const b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);if(h>48){const crown=BABYLON.MeshBuilder.CreateBox('tower-roof-crown',{width:w*.72,height:Math.min(3.5,h*.055),depth:d*.72},scene);crown.position.set(x,h+.35,z);crown.material=towerMats[(idx+1)%towerMats.length];attach(crown,root);}};
+for(let x=-180;x<=180;x+=34)for(let z=-145;z<=145;z+=36){
  if(Math.abs(x)<18||Math.abs(z+8)<16)continue;
  let core=Math.abs(x)<112&&Math.abs(z)<100;
  let w=core?10+rand()*9:10+rand()*12,d=10+rand()*11;
@@ -324,15 +322,15 @@ for(let x=-180;x<=180;x+=28)for(let z=-145;z<=145;z+=30){
  if(Math.abs(x)<55&&Math.abs(z)<55)h=48+rand()*68;
  building(downtown,x+(rand()-.5)*11,z+(rand()-.5)*12,w,d,h,Math.floor(rand()*7));
 }
-for(let i=0;i<90;i++){
+for(let i=0;i<55;i++){
  let x=-420+rand()*190,z=-285+rand()*520;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;if(Math.abs(x+330)<115&&Math.abs(z+110)<170)continue;
  let h=5+rand()*14;building(westTown,x,z,9+rand()*8,9+rand()*10,h,i);
 }
-for(let i=0;i<105;i++){
+for(let i=0;i<65;i++){
  let x=230+rand()*300,z=-30+rand()*380;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;if(Math.abs(x-350)<80&&Math.abs(z-140)<90)continue;
  let h=7+rand()*24;building(eastTown,x,z,9+rand()*12,9+rand()*12,h,i);
 }
-for(let i=0;i<60;i++){
+for(let i=0;i<38;i++){
  let x=-235+rand()*370,z=275+rand()*170;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;let h=5+rand()*16;building(northTown,x,z,10+rand()*11,10+rand()*12,h,i);
 }
 
@@ -341,13 +339,13 @@ const pinePrototype=BABYLON.MeshBuilder.CreateCylinder('pine-canopy-prototype',{
 const leafPrototype=BABYLON.MeshBuilder.CreateSphere('broadleaf-canopy-prototype',{diameter:4.6,segments:7},scene);leafPrototype.material=treeMat;leafPrototype.isVisible=false;
 const leafLight=mat('leaf-light','#456b48');
 const roundLeafPrototype=BABYLON.MeshBuilder.CreateSphere('round-leaf-prototype',{diameter:3.2,segments:6},scene);roundLeafPrototype.material=leafLight;roundLeafPrototype.isVisible=false;
-const vegetationChunk=makeChunk('chunk-nearby-meadow-grass',0,0,850);
+const vegetationChunk=makeChunk('chunk-nearby-meadow-grass',0,0,630);
 const grassBladeMat=mat('meadow-blade-material','#6d9149');grassBladeMat.specularColor=new BABYLON.Color3(.025,.035,.018);grassBladeMat.backFaceCulling=false;
 const bladeA=BABYLON.MeshBuilder.CreatePlane('grass-blade-a-prototype',{width:.22,height:.78,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
 const bladeB=BABYLON.MeshBuilder.CreatePlane('grass-blade-b-prototype',{width:.19,height:.68,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
 bladeA.position.set(10000,-1000,10000);bladeB.position.set(10000,-1000,10000);bladeB.rotation.y=Math.PI*.5;
 bladeA.material=grassBladeMat;bladeB.material=grassBladeMat;bladeA.isPickable=false;bladeB.isPickable=false;
-for(let i=0;i<460;i++){
+for(let i=0;i<210;i++){
  const x=-500+rand()*1000,z=-440+rand()*920;
  if(landScore(x,z)<.28||bayScore(x,z)>.015)continue;
  if(Math.abs(x)<235&&Math.abs(z)<195)continue;
@@ -357,7 +355,7 @@ for(let i=0;i<460;i++){
  const a=bladeA.createInstance('meadow-grass-blade-a');a.parent=vegetationChunk;a.position.set(x,ground+height*.42,z);a.rotation.y=rotation;a.scaling.set(1,height,1);a.isPickable=false;
  const b=bladeB.createInstance('meadow-grass-blade-b');b.parent=vegetationChunk;b.position.set(x,ground+height*.39,z);b.rotation.y=rotation+Math.PI*.5;b.scaling.set(.9,height*.92,1);b.isPickable=false;
 }
-for(let i=0;i<170;i++){
+for(let i=0;i<96;i++){
  let x=-520+rand()*900,z=270+rand()*270;
  if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;
  if(Math.abs(x)<270&&z<365)continue;
@@ -372,33 +370,33 @@ for(let i=0;i<170;i++){
   }
  }
 }
-for(let i=0;i<38;i++){
+for(let i=0;i<24;i++){
  let x=-360+i*13,z=355+Math.sin(i*.31)*54,h=28+rand()*65;
  let peak=BABYLON.MeshBuilder.CreateCylinder('mountain-peak',{height:h,diameterTop:1.8,diameterBottom:25+rand()*24,tessellation:6},scene);peak.position.set(x,h*.43,z);peak.material=rockMat;attach(peak,forestChunk);
 }
-for(let i=0;i<34;i++){let a=i*Math.PI/17,x=418*Math.cos(a),z=310*Math.sin(a),b=BABYLON.MeshBuilder.CreateDisc('sandy-cove',{radius:12+rand()*10,tessellation:18},scene);b.position.set(x,.08,z);b.scaling.set(1,.12,.62);b.rotation.y=-a;b.material=sand}
-const palmChunk=makeChunk('chunk-coastal-palms-and-rocks',0,0,760);
+for(let i=0;i<22;i++){let a=i*Math.PI/11,x=418*Math.cos(a),z=310*Math.sin(a),b=BABYLON.MeshBuilder.CreateDisc('sandy-cove',{radius:12+rand()*10,tessellation:18},scene);b.position.set(x,.08,z);b.scaling.set(1,.12,.62);b.rotation.y=-a;b.material=sand}
+const palmChunk=makeChunk('chunk-coastal-palms-and-rocks',0,0,620);
 const palmBark=mat('palm-trunk-material','#8d704b'),palmLeaf=mat('palm-leaf-material','#346744'),palmLeafLight=mat('palm-leaf-light','#56814a');
 const palmTrunkPrototype=BABYLON.MeshBuilder.CreateCylinder('palm-trunk-prototype',{height:6.4,diameter:.46,tessellation:7},scene);palmTrunkPrototype.material=palmBark;palmTrunkPrototype.isVisible=false;
 const palmFrondA=BABYLON.MeshBuilder.CreatePlane('palm-frond-a-prototype',{width:.72,height:4.9,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);palmFrondA.material=palmLeaf;palmFrondA.isVisible=false;
 const palmFrondB=BABYLON.MeshBuilder.CreatePlane('palm-frond-b-prototype',{width:.62,height:4.1,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);palmFrondB.material=palmLeafLight;palmFrondB.isVisible=false;
-for(let i=0;i<42;i++){
- const angle=i*Math.PI*2/42,rx=418+Math.sin(i*1.71)*12,rz=298+Math.cos(i*1.23)*17;
+for(let i=0;i<26;i++){
+ const angle=i*Math.PI*2/26,rx=418+Math.sin(i*1.71)*12,rz=298+Math.cos(i*1.23)*17;
  const x=Math.cos(angle)*rx,z=Math.sin(angle)*rz;
  if(landScore(x,z)<.01||bayScore(x,z)>.04)continue;
  if(nearRoad(x,z,9))continue;
  const ground=terrainHeightAt(x,z),scale=.8+rand()*.36,lean=(rand()-.5)*.14;
  const trunk=palmTrunkPrototype.createInstance('coastal-palm-trunk');trunk.parent=palmChunk;trunk.position.set(x,ground+3.05*scale,z);trunk.scaling.set(scale,scale,scale);trunk.rotation.z=lean;
- for(let k=0;k<7;k++){
-  const a=k*Math.PI*2/7+(i%3)*.2,leaf=(k%2?palmFrondA:palmFrondB).createInstance('coastal-palm-frond');
+ for(let k=0;k<5;k++){
+  const a=k*Math.PI*2/5+(i%3)*.2,leaf=(k%2?palmFrondA:palmFrondB).createInstance('coastal-palm-frond');
   leaf.parent=palmChunk;leaf.position.set(x+Math.cos(a)*1.35*scale,ground+6*scale,z+Math.sin(a)*1.35*scale);
   leaf.rotation.set(Math.PI*.12,0,-Math.cos(a)*.65);leaf.rotation.y=a;leaf.scaling.set(scale,scale,scale);
  }
 }
 const shoreRock=mat('shore-rock-material','#777a74');
 const rockPrototype=BABYLON.MeshBuilder.CreateSphere('shore-rock-prototype',{diameter:2.2,segments:6},scene);rockPrototype.material=shoreRock;rockPrototype.isVisible=false;
-for(let i=0;i<58;i++){
- const a=i*.79,x=414*Math.cos(a),z=294*Math.sin(a);
+for(let i=0;i<32;i++){
+ const a=i*1.72,x=414*Math.cos(a),z=294*Math.sin(a);
  if(landScore(x,z)<-.15||bayScore(x,z)>.12)continue;
  const rock=rockPrototype.createInstance('shoreline-rock');rock.parent=palmChunk;
  const size=.45+rand()*1.45;rock.position.set(x,terrainHeightAt(x,z)+size*.42,z);
@@ -406,11 +404,11 @@ for(let i=0;i<58;i++){
 }
 const port=BABYLON.MeshBuilder.CreateBox('commercial-port-apron',{width:155,height:.5,depth:100},scene);port.position.set(260,.15,-175);port.material=concrete;
 for(let i=0;i<7;i++){let dock=BABYLON.MeshBuilder.CreateBox('container-pier',{width:10,height:.8,depth:65},scene);dock.position.set(205+i*18,.45,-230);dock.material=bridgeMat}
-for(let i=0;i<34;i++){let box=BABYLON.MeshBuilder.CreateBox('shipping-container',{width:10,height:5,depth:22},scene);box.position.set(215+(i%6)*18,3,-160+Math.floor(i/6)*24);box.material=facades[i%facades.length]}
+for(let i=0;i<24;i++){let box=BABYLON.MeshBuilder.CreateBox('shipping-container',{width:10,height:5,depth:22},scene);box.position.set(215+(i%6)*18,3,-160+Math.floor(i/6)*24);box.material=facades[i%facades.length]}
 const runway=BABYLON.MeshBuilder.CreateBox('airport-runway',{width:70,height:.35,depth:310},scene);runway.position.set(445,.58,-330);runway.material=asphalt;attach(runway,airportChunk);
 for(let z=-475;z<-185;z+=24){let stripe=BABYLON.MeshBuilder.CreateBox('runway-marking',{width:1.2,height:.05,depth:12},scene);stripe.position.set(445,.72,z);stripe.material=line;attach(stripe,airportChunk)}
 const runwayEdgeGlow=mat('runway-edge-lights','#d8e9ec');runwayEdgeGlow.emissiveColor=new BABYLON.Color3(.5,.68,.72);runwayEdgeGlow.disableLighting=true;
-for(let z=-470;z<-185;z+=18)for(const side of [-1,1]){const light=BABYLON.MeshBuilder.CreateSphere('runway-edge-light',{diameter:.48,segments:6},scene);light.position.set(445+side*35.4,.83,z);light.material=runwayEdgeGlow;attach(light,airportChunk);}
+for(let z=-470;z<-185;z+=27)for(const side of [-1,1]){const light=BABYLON.MeshBuilder.CreateSphere('runway-edge-light',{diameter:.48,segments:6},scene);light.position.set(445+side*35.4,.83,z);light.material=runwayEdgeGlow;attach(light,airportChunk);}
 for(let x=423;x<=467;x+=5.5){const bar=BABYLON.MeshBuilder.CreateBox('runway-threshold-bar',{width:2.7,height:.045,depth:.72},scene);bar.position.set(x,.79,-472);bar.material=line;attach(bar,airportChunk);}
 
 const terminal=BABYLON.MeshBuilder.CreateBox('airport-terminal',{width:100,height:12,depth:32},scene);terminal.position.set(445,6, -145);terminal.material=facades[2];attach(terminal,airportChunk);
@@ -497,7 +495,7 @@ for(const x of [-1.13,1.13])for(const z of [-1.48,1.48]){
  const tyre=BABYLON.MeshBuilder.CreateCylinder('performance-tire',{diameter:.68,height:.28,tessellation:24},scene);tyre.rotation.z=Math.PI/2;tyre.parent=pivot;tyre.material=rubber;wheelMeshes.push(tyre);
  const rim=BABYLON.MeshBuilder.CreateCylinder('alloy-rim',{diameter:.42,height:.30,tessellation:20},scene);rim.rotation.z=Math.PI/2;rim.parent=pivot;rim.material=chrome;wheelMeshes.push(rim);
  const hub=BABYLON.MeshBuilder.CreateCylinder('wheel-hub',{diameter:.14,height:.32,tessellation:16},scene);hub.rotation.z=Math.PI/2;hub.parent=pivot;hub.material=dark;
- for(let lug=0;lug<5;lug++){const a=lug*Math.PI*2/5;const bolt=BABYLON.MeshBuilder.CreateSphere('wheel-bolt',{diameter:.045,segments:6},scene);bolt.parent=pivot;bolt.position.set(x>0?0.19:-0.19,Math.sin(a)*.15,Math.cos(a)*.15);bolt.material=chrome;}
+
 }
 const underShadow=BABYLON.MeshBuilder.CreateDisc('soft-car-contact-shadow',{radius:1.75,tessellation:24},scene);underShadow.parent=car;underShadow.rotation.x=Math.PI/2;underShadow.position.y=-.015;underShadow.scaling.set(1,.48,1.75);const shadowMat=new BABYLON.StandardMaterial('car-shadow-mat',scene);shadowMat.diffuseColor=new BABYLON.Color3(.025,.03,.035);shadowMat.alpha=.22;shadowMat.disableLighting=true;shadowMat.backFaceCulling=false;underShadow.material=shadowMat;
 const cameraTarget=new BABYLON.TransformNode('camera-target',scene);cameraTarget.parent=car;cameraTarget.position.set(0,1.05,0);camera.lockedTarget=cameraTarget;
@@ -673,7 +671,7 @@ scene.onBeforeRenderObservable.add(()=>{
  car.rotation.x=-terrainPitch*.68+(brake ? .018 : throttle ? -.009 : 0)*Math.min(1,Math.abs(speed)/18);
  const skyPlane=flightAirliner||skyAircraftFallback,t=now*.00011;
  skyPlane.position.x=160+Math.cos(t)*210;skyPlane.position.z=115+Math.sin(t)*145;skyPlane.position.y=105+Math.sin(t*1.7)*4;skyPlane.rotation.y=Math.atan2(-210*Math.sin(t),145*Math.cos(t));
- waterBump.uOffset=(waterBump.uOffset+dt*.003)%1;waterBump.vOffset=(waterBump.vOffset-dt*.0017+1)%1;
+ 
  steeringPivots.forEach(p=>p.rotation.y=steer*.46);
  wheelMeshes.forEach(w=>w.rotation.x+=speed*dt*1.45);
  const normalCameraRadius=cameraBaseRadius+Math.min(3.2,Math.abs(speed)*.055);
@@ -751,17 +749,20 @@ const drawWorldMap=()=>{
 };
 drawWorldMap();
 document.getElementById('mapToggle').addEventListener('click',()=>{document.getElementById('map').classList.toggle('open');drawWorldMap();});
+let firstFrameShown=false;
 engine.runRenderLoop(()=>{
  scene.render();
+ if(!firstFrameShown){firstFrameShown=true;const boot=document.getElementById("boot");if(boot)globalThis.setTimeout(()=>boot.classList.add("ready"),500);const st=document.querySelector(".status");if(st)st.innerHTML='<i></i>WORLD READY · LOADING ASSETS';}
  const now=performance.now();
  if(now>nextQualityCheck){
   const fps=engine.getFps();
-  if(fps<29&&qualityScale<1.62){qualityScale=Math.min(1.62,qualityScale+.08);applyRenderScale();}
-  else if(fps>54&&qualityScale>.98){qualityScale=Math.max(.98,qualityScale-.015);applyRenderScale();}
-  nextQualityCheck=now+2600;
+  if(fps<24&&qualityScale<2.15){qualityScale=Math.min(2.15,qualityScale+.18);applyRenderScale();}
+  else if(fps<32&&qualityScale<2.15){qualityScale=Math.min(2.15,qualityScale+.10);applyRenderScale();}
+  else if(fps>46&&qualityScale>1.08){qualityScale=Math.max(1.08,qualityScale-.035);applyRenderScale();}
+  nextQualityCheck=now+1350;
  }
  if(now>nextPerfUpdate){
-  const fps=Math.round(engine.getFps()),profile=qualityScale>1.4?"ECO":qualityScale>1.12?"BALANCED":"HIGH";
+  const fps=Math.round(engine.getFps()),profile=qualityScale>=1.75?"ECO":qualityScale>=1.3?"BALANCED":"HIGH";
   const perf=document.getElementById("perf");if(perf)perf.textContent=`${fps} FPS · ${profile}`;
   nextPerfUpdate=now+1100;
  }
