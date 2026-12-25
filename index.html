@@ -4,6 +4,7 @@
 <style>
 .renderError{display:none;position:absolute;z-index:20;left:12px;right:12px;top:145px;padding:12px 14px;border:1px solid #ffb02e;border-radius:9px;background:#12191df2;color:#ffe0a1;font:12px/1.6 'IBM Plex Sans',sans-serif;white-space:normal;direction:rtl;text-align:right}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#14252a;color:#f4f5f0;font-family:'IBM Plex Sans',sans-serif;touch-action:none}#renderCanvas{position:absolute;inset:0;width:100%;height:100%;outline:0;touch-action:none}.top{position:absolute;z-index:2;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 13px) 16px 12px;display:flex;align-items:center;background:linear-gradient(#071014c9,transparent)}.brand{margin-right:auto;display:flex;gap:10px;align-items:center}.mark{border:1px solid #ffb02e;color:#ffb02e;border-radius:8px;padding:3px 8px;font:800 22px 'Bricolage Grotesque'}.brand b{display:block;letter-spacing:.15em;font:800 14px 'Bricolage Grotesque'}.brand small,.status,.mapBtn,.hud small,.bottom{font:9px 'IBM Plex Mono';letter-spacing:.1em;color:#c0cfca}.brand small{color:#9baaa5}.status{margin-right:14px}.status i{display:inline-block;width:6px;height:6px;background:#70d7a0;border-radius:50%;margin-right:6px}.mapBtn{background:#111c20bb;color:white;border:1px solid #ffffff55;border-radius:7px;padding:10px}.hud{position:absolute;z-index:2;top:76px;left:14px;display:flex;align-items:center;gap:12px;padding:10px 12px;background:#091318c9;border:1px solid #ffffff35;border-radius:10px;backdrop-filter:blur(8px)}.hud small{display:block;font-size:8px}.speed{font:600 27px 'IBM Plex Mono'}.speed em{font-size:9px;color:#adbbb5;font-style:normal}.gear{font:600 20px 'IBM Plex Mono';color:#ffb02e;border-left:1px solid #ffffff35;padding-left:12px}.area{border-left:1px solid #ffffff35;padding-left:12px;max-width:112px}.area b{display:block;font:600 9px 'IBM Plex Mono';margin-top:4px}.intro{position:absolute;z-index:2;left:7%;top:32%;max-width:300px;text-shadow:0 2px 20px #000}.intro.hide{display:none}.eyebrow{font:10px 'IBM Plex Mono';letter-spacing:.2em;color:#ffc15a}.intro h1{font:800 clamp(50px,13vw,82px)/.82 'Bricolage Grotesque';letter-spacing:-.06em;margin:14px 0}.intro h1 span{color:#ffb02e}.intro p{font-size:12px;color:#e1e8e3}.start{pointer-events:auto;background:#ffb02e;border:0;border-radius:6px;padding:13px 18px;font:700 11px 'IBM Plex Mono';letter-spacing:.1em}.cameraMode{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 72px);right:14px;padding:9px 11px;border:1px solid #ffffff66;border-radius:8px;background:#09171dd9;color:#fff;font:700 10px "IBM Plex Mono";letter-spacing:.05em}.cameraMode:active{background:#ffb02e;color:#171717}
+.recoverBtn{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 116px);right:14px;padding:8px 10px;border:1px solid #ffca7077;border-radius:8px;background:#09171dd9;color:#ffcf81;font:700 9px "IBM Plex Mono";letter-spacing:.05em}.recoverBtn:active{background:#ffb02e;color:#171717}
 .controls{position:absolute;z-index:3;bottom:calc(env(safe-area-inset-bottom) + 38px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.group{display:flex;gap:8px}.controls button{height:54px;min-width:55px;border:1px solid #ffffff55;border-radius:11px;background:#0a171cc9;color:white;font:700 12px 'IBM Plex Mono';touch-action:none}.controls .gas{min-width:112px;background:#ffb02e;color:#201707;border-color:#ffca70}.controls .brake{color:#ffc0b7}.bottom{position:absolute;z-index:2;bottom:calc(env(safe-area-inset-bottom) + 10px);left:15px;right:15px;display:flex;justify-content:space-between;gap:8px;font-size:8px;text-shadow:0 1px 5px #000}.bottom #perf{color:#ffcf81;font-weight:600;white-space:nowrap}.map{display:none;position:absolute;z-index:5;right:12px;top:70px;width:min(280px,80vw);padding:12px;background:#091318ed;border:1px solid #ffffff44;border-radius:10px}.map.open{display:block}.map canvas{width:100%;height:auto;background:#276c79;border-radius:6px}.map p{font-size:10px;color:#b5c4be}
 .boot{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:linear-gradient(155deg,#10242a,#182e2d 55%,#263729);transition:opacity .45s ease,visibility .45s ease}.boot.ready{opacity:0;visibility:hidden;pointer-events:none}.bootCard{width:min(78vw,310px);padding:25px;border:1px solid #ffffff30;border-radius:15px;background:#081317d9;box-shadow:0 16px 50px #0008;text-align:center}.bootMark{font:800 22px "Bricolage Grotesque";letter-spacing:.16em;color:#ffbd54}.bootTitle{margin:15px 0 12px;font:700 11px "IBM Plex Mono";letter-spacing:.15em;color:#eff3e8}.bootTrack{height:5px;overflow:hidden;border-radius:9px;background:#344347}.bootTrack i{display:block;width:36%;height:100%;border-radius:9px;background:#ffb02e;animation:bootMove 1.2s ease-in-out infinite alternate}@keyframes bootMove{from{transform:translateX(0)}to{transform:translateX(180%)}}.bootHint{margin-top:12px;font:8px "IBM Plex Mono";letter-spacing:.08em;color:#9fb2a8}
 @media(max-width:500px){.status{display:none}.intro{top:31%}.hud{top:70px}.controls{bottom:calc(env(safe-area-inset-bottom) + 32px)}.controls button{height:51px;min-width:51px}.controls .gas{min-width:104px}.bottom{font-size:7px}}
@@ -12,7 +13,7 @@
 <section class="hud"><div><small>VEHICLE SPEED</small><div class="speed"><span id="speed">0</span><em> KM/H</em></div></div><div class="gear" id="gear">N</div><div class="area"><small>LOCATION</small><b id="area">COASTAL HIGHWAY</b></div></section>
 <div class="boot" id="boot"><div class="bootCard"><div class="bootMark">OVERDRIVE</div><div class="bootTitle">LOADING WORLD</div><div class="bootTrack"><i></i></div><div class="bootHint">PREPARING TERRAIN · CITY · VEHICLE</div></div></div>
 <section class="intro" id="intro"><div class="eyebrow">THE WORLD IS YOURS</div><h1>DRIVE<br><span>BEYOND.</span></h1><p>A new open road. A world waiting to be explored.</p><button class="start" id="start">START ENGINE ↗</button></section>
-<button class="cameraMode" id="cameraMode">CAM: OUTSIDE</button>
+<button class="cameraMode" id="cameraMode">CAM: OUTSIDE</button><button class="recoverBtn" id="recoverCar">↻ RECOVER CAR</button>
 <div class="controls"><div class="group"><button data-key="a">◀</button><button data-key="d">▶</button></div><div class="group"><button class="brake" data-key="s">BRAKE / REV</button><button class="gas" data-key="w">ACCELERATE ＋</button></div></div>
 <div class="bottom"><span id="bottomArea">◉ COASTAL HIGHWAY</span><span id="perf">FPS --</span><span>DRAG: LOOK · CAM: INSIDE / OUTSIDE · DOUBLE TAP: RESET</span></div>
 <div class="map" id="map"><b>WORLD MAP</b><canvas id="mapCanvas" width="500" height="320"></canvas><p>Island region · Prototype map layout.</p></div>
@@ -42,7 +43,8 @@ try{
 let seed=9173;
 function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
 const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});
-let qualityScale=Math.max(.75,Math.min(2.15,(window.innerHeight||480)/480));
+let baseQualityScale=Math.max(.75,Math.min(2.15,(window.innerHeight||480)/480));
+let qualityScale=baseQualityScale;
 const applyRenderScale=()=>engine.setHardwareScalingLevel(qualityScale);
 applyRenderScale();
 let nextQualityCheck=performance.now()+1300,nextPerfUpdate=performance.now()+900;
@@ -498,7 +500,7 @@ part('front-grille',.92,.26,.045,0,.48,2.405,dark);
 for(const side of [-1,1]){const head=part('headlamp',.48,.18,.06,side*.72,.72,2.34,lampWhite);const tail=part('tail-lamp',.48,.18,.06,side*.72,.72,-2.34,lampRed);part('front-air-intake',.36,.11,.045,side*.66,.39,2.42,dark);}
 const spoiler=part('rear-spoiler',1.55,.09,.24,0,1.03,-2.12,dark);
 const dashboard=part('cockpit-dashboard',1.72,.20,.58,0,1.04,.77,dark);dashboard.rotation.x=-.08;
-const steeringWheel=BABYLON.MeshBuilder.CreateTorus('cockpit-steering-wheel',{diameter:.56,thickness:.055,tessellation:16},scene);steeringWheel.parent=car;steeringWheel.position.set(0,1.22,.55);steeringWheel.material=chrome;steeringWheel.rotation.x=Math.PI*.5;
+const steeringWheel=BABYLON.MeshBuilder.CreateTorus('cockpit-steering-wheel',{diameter:.56,thickness:.055,tessellation:16},scene);steeringWheel.parent=car;steeringWheel.position.set(0,1.22,.55);steeringWheel.material=chrome;steeringWheel.rotation.x=Math.PI*.5;dashboard.setEnabled(false);steeringWheel.setEnabled(false);
 const steeringPivots=[],wheelMeshes=[];
 for(const x of [-1.13,1.13])for(const z of [-1.48,1.48]){
  const pivot=new BABYLON.TransformNode('wheel-steering-pivot',scene);pivot.parent=car;pivot.position.set(x,.34,z);if(z>0)steeringPivots.push(pivot);
@@ -626,6 +628,14 @@ document.querySelectorAll('[data-key]').forEach(b=>{
 let cameraBaseRadius=14,cameraUserHeight=5.4,cameraSafeRadius=14,cameraTerrainLift=0,cameraProbeClock=0;
 let speed=0,steer=0,yaw=1.18,last=performance.now(),hudTimer=0,cullClock=0;
 let lastSafe={x:car.position.x,z:car.position.z};
+const recoverButton=document.getElementById('recoverCar');
+if(recoverButton)recoverButton.addEventListener('click',()=>{
+ car.position.x=lastSafe.x;car.position.z=lastSafe.z;
+ const onRoad=isOnRoadAt(car.position.x,car.position.z),ground=onRoad?roadLevelAt(car.position.x,car.position.z):terrainHeightAt(car.position.x,car.position.z);
+ car.position.y=(Number.isFinite(ground)?ground:-1.8)+.32;
+ speed=0;steer=0;car.rotation.x=0;car.rotation.z=0;
+ cameraBaseRadius=14;cameraSafeRadius=14;cameraUserHeight=5.4;cameraTerrainLift=0;
+});
 car.rotation.y=yaw;
 scene.onBeforeRenderObservable.add(()=>{
  const now=performance.now(),dt=Math.min(.035,Math.max(.001,(now-last)/1000));last=now;
@@ -722,7 +732,7 @@ scene.onBeforeRenderObservable.add(()=>{
 document.getElementById('start').addEventListener('click',()=>document.getElementById('intro').classList.add('hide'));
 // Drag across the 3D view to orbit the follow camera; double tap resets it.
 let cameraPointer=null,lastPointerX=0,lastPointerY=0,cameraDownX=0,cameraDownY=0,cameraMoved=false,lastCameraTap=0;
-const setCameraMode=mode=>{cameraMode=mode;scene.activeCamera=mode==='inside'?cockpitCamera:camera;if(cameraModeButton)cameraModeButton.textContent=mode==='inside'?'CAM: INSIDE':'CAM: OUTSIDE';if(mode==='outside'){camera.rotationOffset=180;camera.radius=14;camera.heightOffset=5.4;}else{cockpitCamera.rotation.set(0,0,0);}};
+const setCameraMode=mode=>{cameraMode=mode;scene.activeCamera=mode==='inside'?cockpitCamera:camera;dashboard.setEnabled(mode==='inside');steeringWheel.setEnabled(mode==='inside');if(cameraModeButton)cameraModeButton.textContent=mode==='inside'?'CAM: INSIDE':'CAM: OUTSIDE';if(mode==='outside'){camera.rotationOffset=180;camera.radius=14;camera.heightOffset=5.4;}else{cockpitCamera.rotation.set(0,0,0);}};
 if(cameraModeButton)cameraModeButton.addEventListener('click',()=>setCameraMode(cameraMode==='outside'?'inside':'outside'));
 const resetCamera=()=>{camera.rotationOffset=180;cameraUserHeight=5.4;cameraTerrainLift=0;cameraSafeRadius=14;cameraBaseRadius=14;if(cameraMode==='inside')cockpitCamera.rotation.set(0,0,0);};
 canvas.addEventListener('pointerdown',e=>{
@@ -776,7 +786,7 @@ engine.runRenderLoop(()=>{
   const fps=engine.getFps();
   if(fps<18&&qualityScale<2.45){qualityScale=Math.min(2.45,qualityScale+.20);applyRenderScale();}
   else if(fps<24&&qualityScale<2.3){qualityScale=Math.min(2.3,qualityScale+.12);applyRenderScale();}
-  else if(fps>38&&qualityScale>1.68){qualityScale=Math.max(1.68,qualityScale-.025);applyRenderScale();}
+  else if(fps>38&&qualityScale>baseQualityScale+.01){qualityScale=Math.max(baseQualityScale,qualityScale-.025);applyRenderScale();}
   nextQualityCheck=now+1350;
  }
  if(now>nextPerfUpdate){
@@ -785,7 +795,12 @@ engine.runRenderLoop(()=>{
   nextPerfUpdate=now+1100;
  }
 });
-globalThis.addEventListener('resize',()=>engine.resize());
+globalThis.addEventListener('resize',()=>{
+ engine.resize();
+ baseQualityScale=Math.max(.75,Math.min(2.15,(window.innerHeight||480)/480));
+ qualityScale=Math.max(baseQualityScale,Math.min(qualityScale,baseQualityScale+.70));
+ applyRenderScale();
+});
 })();
 }catch(error){
  console.error("OVERDRIVE 3D init failed:",error);
