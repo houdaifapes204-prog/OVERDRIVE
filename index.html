@@ -30,8 +30,16 @@ globalThis.__babylonReady=new Promise((resolve,reject)=>{
   if(index>=sources.length){reject(new Error("لم نتمكن من تحميل محرك Babylon.js من مصادر CDN المتاحة."));return}
   const script=document.createElement("script");
   script.src=sources[index++];script.async=true;script.dataset.overdriveEngine="babylon";
-  script.onload=()=>{if(globalThis.BABYLON&&globalThis.BABYLON.Engine)resolve();else next()};
-  script.onerror=next;script.ontimeout=next;document.head.appendChild(script);
+  let settled=false;
+  const finish=loaded=>{
+   if(settled)return;settled=true;globalThis.clearTimeout(timeout);
+   if(loaded&&globalThis.BABYLON&&globalThis.BABYLON.Engine)resolve();
+   else{script.remove();next();}
+  };
+  const timeout=globalThis.setTimeout(()=>finish(false),10000);
+  script.onload=()=>finish(!!(globalThis.BABYLON&&globalThis.BABYLON.Engine));
+  script.onerror=()=>finish(false);
+  document.head.appendChild(script);
  };
  next();
 });
@@ -209,7 +217,8 @@ const addRoad=(name,control,width=13,options={})=>{
  for(let i=0;i<path.length-1;i++){
   const p=path[i],q=path[i+1],dx=q.x-p.x,dz=q.z-p.z,len=Math.hypot(dx,dz);
   if(len<.01)continue;
-  roadZones.push({x:(p.x+q.x)*.5,z:(p.z+q.z)*.5,w:width,d:len+1.4,r:Math.atan2(dx,dz)});
+  const midX=(p.x+q.x)*.5,midZ=(p.z+q.z)*.5;
+   roadZones.push({x:midX,z:midZ,w:width,d:len+1.4,r:Math.atan2(dx,dz),surfaceY:roadLevelAt(midX,midZ)+.19});
  }
  let pierDistance=0,nextPier=15;
  for(let i=0;i<path.length-1;i++){
@@ -642,7 +651,7 @@ let carModelLoaded=false;
   const renderMeshes=loaded.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
   const roots=(loaded.rootNodes&&loaded.rootNodes.length)?loaded.rootNodes:loaded.meshes.filter(m=>!m.parent);
   if(!roots.length||!renderMeshes.length)throw new Error("Realistic sedan asset contains no renderable mesh");
-  const fallbackNodes=car.getChildren().slice();
+  const fallbackMeshes=car.getChildMeshes(false).slice();
   const modelRoot=new BABYLON.TransformNode("realistic-sedan-root",scene);modelRoot.parent=car;
   roots.forEach(root=>{root.parent=modelRoot;});
   modelRoot.scaling.setAll(1);
@@ -655,7 +664,7 @@ let carModelLoaded=false;
   bounds=BABYLON.Mesh.MinMax(renderMeshes);
   modelRoot.position.y+=car.position.y-bounds.min.y;
   renderMeshes.forEach(m=>{m.computeWorldMatrix(true);shadowGen.addShadowCaster(m);});
-  fallbackNodes.forEach(n=>{if(n.name!=="soft-car-contact-shadow")n.setEnabled(false);});
+  fallbackMeshes.forEach(mesh=>{if(mesh.name!=="soft-car-contact-shadow")mesh.setEnabled(false);});
   carModelLoaded=true;camera.lockedTarget=cameraTarget;
   const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>REALISTIC SEDAN';
   console.info("OVERDRIVE realistic CC0 sedan loaded; model scaled to 4.6m and grounded",size);
