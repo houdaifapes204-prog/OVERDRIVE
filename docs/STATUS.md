@@ -107,3 +107,17 @@
 - [ ] Replace procedural low-rise buildings with detailed optimized building assets in future passes.
 
 **Quality note:** the real sedan and passenger-airliner GLBs use CC0-licensed third-party assets loaded from a CDN; they need an internet connection. If they are unavailable, the fallback vehicle and plane remain visible. This is still a mobile-oriented prototype, not Forza-level realism, and frame rate has not yet been measured on the target phone.
+
+## Vehicle, camera and nearby-zone repair (2026-12-25)
+- [x] Added a spatial grid for road segments and building colliders; driving checks now query nearby cells instead of scanning every road and building record each frame.
+- [x] Added a shoreline/water safety check so the car cannot continue into unsafe low terrain and disappear below the island.
+- [x] Kept the vehicle camera target above the car origin after the realistic sedan finishes loading.
+- [x] Added touch-camera orbit by dragging the 3D view and a double-tap reset gesture.
+- [x] Improved steering response at speed, input release handling, and chunk visibility update frequency.
+- [x] Enabled edge anti-aliasing, reduced heavy distance haze, and made resolution scaling respond to both low and recovered frame rates.
+- [x] Added a GitHub Actions workflow that syntax-checks every inline JavaScript block with Node.js.
+- [ ] Confirm the syntax workflow result and live Pages deployment.
+- [ ] Test camera feel, shore barriers, building collisions and actual frame rate on the Condor NOVA 60i.
+- [ ] Advanced suspension, tyre simulation, and true memory-unloading chunk streaming remain future work.
+
+**Testing note:** the code changes are committed, but the target phone has not been tested in this session. The new GitHub Actions check was added; its execution result has not yet been confirmed by the available run-status query.
