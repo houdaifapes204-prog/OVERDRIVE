@@ -22,3 +22,18 @@
 - [ ] Performance profiling on Condor NOVA 60i.
 
 **Truthful status:** this is still an early game prototype. The new world is generated from procedural geometry; it is not a photorealistic scanned city, and it has not yet been verified on the target phone.
+
+
+## Visual and driving upgrade (2026-12-25)
+- [x] Increased camera follow distance and height for a clearer road view.
+- [x] Added ACES tone mapping and adjusted sunlight / ambient lighting.
+- [x] Added procedural grass, sand, asphalt and facade-window textures.
+- [x] Raised road surfaces and lane markings above the terrain to prevent visual overlap.
+- [x] Added simple streetlight props along the central road.
+- [x] Rebuilt the starter car with body panels, glass, lamps, bumpers, spoiler, alloy rims and tires.
+- [x] Improved touch driving with acceleration, braking, reverse, steering geometry and wheel rotation.
+- [x] Verified both inline JavaScript blocks parse successfully.
+- [ ] Confirm actual visual result and frame rate on the target Android phone.
+- [ ] Further tune vehicle collisions, suspension, road grip and distant detail streaming.
+
+**Important:** the project is still a procedural prototype. The procedural textures and models are generated at runtime; this upgrade does not add downloaded high-resolution vehicle or environment assets.
