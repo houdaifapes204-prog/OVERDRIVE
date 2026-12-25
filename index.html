@@ -37,11 +37,18 @@ try{
 // Hoisted deterministic random generator: available before any procedural world code.
 let seed=9173;
 function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});engine.setHardwareScalingLevel(Math.max(1,Math.min(1.18,globalThis.devicePixelRatio*.38)));
+const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});
+let mobileScale=globalThis.devicePixelRatio>=2?.94:1;engine.setHardwareScalingLevel(mobileScale);
+let nextQualityCheck=performance.now()+2200;
 const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.52,.69,.78,1);scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=1.08;scene.imageProcessingConfiguration.contrast=1.18;scene.skipPointerMovePicking=true;
 const camera=new BABYLON.FollowCamera('chase',new BABYLON.Vector3(0,6,-16),scene);scene.activeCamera=camera;camera.radius=16;camera.heightOffset=6.3;camera.rotationOffset=180;camera.cameraAcceleration=.035;camera.maxCameraSpeed=9;camera.lowerRadiusLimit=11;camera.upperRadiusLimit=23;
 const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.58;hemi.groundColor=new BABYLON.Color3(.22,.25,.20);const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.3),scene);sun.position.set(80,120,-60);sun.intensity=1.65;sun.shadowMinZ=1;sun.shadowMaxZ=420;
 const shadowGen=new BABYLON.ShadowGenerator(1024,sun);shadowGen.usePercentageCloserFiltering=true;shadowGen.filteringQuality=BABYLON.ShadowGenerator.QUALITY_LOW;shadowGen.bias=.00065;shadowGen.normalBias=.018;
+try{
+ const studioEnv=BABYLON.CubeTexture.CreateFromPrefilteredData("https://assets.babylonjs.com/core/environments/environmentSpecular.env",scene);
+ scene.environmentTexture=studioEnv;scene.environmentIntensity=.82;
+}catch(envError){console.warn("Environment reflection texture unavailable:",envError);}
+
 const mat=(n,c)=>{let m=new BABYLON.StandardMaterial(n,scene);m.diffuseColor=BABYLON.Color3.FromHexString(c);m.specularColor=new BABYLON.Color3(.12,.12,.12);return m};
 const grass=mat('grass','#ffffff'),sand=mat('sand','#ffffff'),asphalt=mat('asphalt','#ffffff'),line=mat('lines','#f0eee3'),sea=mat('sea','#2e8495'),concrete=mat('concrete','#7d8582'),glass=mat('glass','#6f9ca7'),tire=mat('rubber','#171b1c'),dark=mat('dark','#17242b'),amber=mat('amber','#e8a12a'),treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('rock','#777b75');
 const bridgeMat=mat('bridge-concrete','#777f80');bridgeMat.specularColor=new BABYLON.Color3(.18,.18,.17);
@@ -423,17 +430,20 @@ for(const x of [-1.13,1.13])for(const z of [-1.48,1.48]){
 }
 const underShadow=BABYLON.MeshBuilder.CreateDisc('soft-car-contact-shadow',{radius:1.75,tessellation:24},scene);underShadow.parent=car;underShadow.rotation.x=Math.PI/2;underShadow.position.y=-.015;underShadow.scaling.set(1,.48,1.75);const shadowMat=new BABYLON.StandardMaterial('car-shadow-mat',scene);shadowMat.diffuseColor=new BABYLON.Color3(.025,.03,.035);shadowMat.alpha=.22;shadowMat.disableLighting=true;shadowMat.backFaceCulling=false;underShadow.material=shadowMat;
 camera.lockedTarget=chassis;
+const ensureGLTFLoader=()=>{
+ if(BABYLON.GLTF2)return Promise.resolve();
+ if(!globalThis.__overdriveGLTFLoader)globalThis.__overdriveGLTFLoader=new Promise((resolve,reject)=>{
+  const plugin=document.createElement("script");plugin.src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js";
+  plugin.onload=()=>BABYLON.GLTF2?resolve():reject(new Error("GLB loader did not register"));
+  plugin.onerror=()=>reject(new Error("GLB loader library failed"));document.head.appendChild(plugin);
+ });
+ return globalThis.__overdriveGLTFLoader;
+};
 // Use a realistic CC0 modern sedan asset. The procedural vehicle remains as a safe fallback.
 let carModelLoaded=false;
 (async()=>{
  try{
-  await new Promise((resolve,reject)=>{
-   if(BABYLON.GLTF2){resolve();return;}
-   const plugin=document.createElement("script");
-   plugin.src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js";
-   plugin.onload=resolve;plugin.onerror=()=>reject(new Error("GLB loader library failed"));
-   document.head.appendChild(plugin);
-  });
+  await ensureGLTFLoader();
   const carAssetUrl="https://cdn.mint.gg/owned-artifacts/a60a5a2cef62fb81063937cdadca51d8dce06bd6f2336c466f22bbfd9282a922";
   const loaded=await BABYLON.SceneLoader.ImportMeshAsync(null,"",carAssetUrl,scene,undefined,".glb");
   const renderMeshes=loaded.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
@@ -465,13 +475,7 @@ let flightAirliner=null;
 const aircraftTrafficChunk=makeChunk('chunk-aircraft-traffic',0,0,1200);
 (async()=>{
  try{
-  await new Promise((resolve,reject)=>{
-   if(BABYLON.GLTF2){resolve();return;}
-   const plugin=document.createElement("script");
-   plugin.src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js";
-   plugin.onload=resolve;plugin.onerror=()=>reject(new Error("GLB loader unavailable for aircraft"));
-   document.head.appendChild(plugin);
-  });
+  await ensureGLTFLoader();
   const planeUrl="https://cdn.mint.gg/owned-artifacts/2f90c9ea2438df6de3852745948e02bdd1d4df1a662cb8b12c14a043eb5fc2cc";
   const loaded=await BABYLON.SceneLoader.ImportMeshAsync(null,"",planeUrl,scene,undefined,".glb");
   const meshes=loaded.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
@@ -555,7 +559,17 @@ const drawWorldMap=()=>{
 };
 drawWorldMap();
 document.getElementById('mapToggle').addEventListener('click',()=>{document.getElementById('map').classList.toggle('open');drawWorldMap();});
-engine.runRenderLoop(()=>scene.render());globalThis.addEventListener('resize',()=>engine.resize());
+engine.runRenderLoop(()=>{
+ scene.render();
+ const now=performance.now();
+ if(now>nextQualityCheck){
+  const fps=engine.getFps();
+  if(fps<25&&mobileScale<1.32){mobileScale=Math.min(1.32,mobileScale+.12);engine.setHardwareScalingLevel(mobileScale);}
+  else if(fps>48&&mobileScale>.88){mobileScale=Math.max(.88,mobileScale-.025);engine.setHardwareScalingLevel(mobileScale);}
+  nextQualityCheck=now+2600;
+ }
+});
+globalThis.addEventListener('resize',()=>engine.resize());
 })();
 }catch(error){
  console.error("OVERDRIVE 3D init failed:",error);
