@@ -192,6 +192,7 @@ camera.lockedTarget=chassis;
   if(!roots.length)throw new Error("sample.glb loaded without a root node");
   roots.forEach(root=>{root.parent=modelRoot;});
   fallbackNodes.forEach(n=>n.setEnabled(false));
+  camera.lockedTarget=car;
   const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>MODEL SAMPLE.GLB';
   console.info("OVERDRIVE uploaded assets/sample.glb loaded",loaded);
  }catch(err){
