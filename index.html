@@ -888,8 +888,8 @@ engine.runRenderLoop(()=>{
 });
 globalThis.addEventListener('resize',()=>{
  engine.resize();
- baseQualityScale=Math.max(.75,Math.min(2.15,(window.innerHeight||480)/480));
- qualityScale=Math.max(baseQualityScale,Math.min(qualityScale,baseQualityScale+.70));
+ baseQualityScale=1.0;
+ qualityScale=Math.max(baseQualityScale,Math.min(qualityScale,2.45));
  applyRenderScale();
 });
 })();
