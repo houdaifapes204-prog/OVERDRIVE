@@ -3,20 +3,17 @@
 A mobile-first 3D open-world driving prototype built with Babylon.js.
 
 ## Run
-Open [the game](https://houdaifapes204-prog.github.io/OVERDRIVE/) after GitHub Pages is enabled. The current page loads Babylon.js from its official CDN, so an internet connection is required on first load.
+Open [the game](https://houdaifapes204-prog.github.io/OVERDRIVE/) after GitHub Pages has deployed the latest commit. Babylon.js is loaded from its official CDN, so an internet connection is required.
 
 ## Controls
 - Touch: left/right steering, brake, accelerate.
 - Keyboard: WASD or arrow keys.
 
-## Current prototype
-- Procedural island terrain with rolling hills and a mountain ridge.
-- Main roads, coastal road sections and lane markings.
-- Procedural city blocks, edge houses, forest belt, beaches and harbor.
-- Starter vehicle, chase camera, touch controls, speed/gear HUD and schematic map.
+## Current world prototype
+A large procedural coastal region with bays, waterfront districts, a central high-rise skyline, low-rise neighborhoods, winding roads, bay bridges, a mountain spine, forest belt, beaches, commercial harbor and airport runway/terminal area. District visibility is distance-based to reduce distant draw load.
 
 ## Not finished yet
-This is an early playable prototype, not the complete open world. True chunk streaming/LOD, vehicle collisions, refined vehicle physics, the full district set, save system and real-device performance profiling are still pending.
+True chunk loading/unloading, vehicle collisions, refined handling, detailed 3D assets, save data and target-phone performance profiling remain pending. The world is procedural geometry, not photorealistic scanned terrain.
 
 ## Project principles
 - Mobile-first; target test device: Condor NOVA 60i (Android 13, 6 GB RAM).
