@@ -88,3 +88,22 @@
 - [x] Rechecked both inline JavaScript blocks for syntax errors.
 - [ ] Confirm the new road and bridge geometry visually on the target Android browser.
 
+
+
+## High-quality environment and vehicle pass (2026-12-25)
+- [x] Added a procedural blue-to-horizon sky dome, cloud layers and a soft sun disc.
+- [x] Added an image-based environment reflection texture for GLTF/PBR car and aircraft materials.
+- [x] Added animated water bump detail and bump textures for sand, asphalt and grass.
+- [x] Replaced the blob-like uploaded sample as the active car with a remotely loaded CC0 modern sedan model, scaled by its imported bounds to a 4.45m overall length and aligned to the road surface.
+- [x] Kept the local uploaded `assets/sample.glb` in the repository as an archive; the procedural car remains the offline fallback.
+- [x] Added a CC0 passenger-airliner model for the airport and moving sky traffic, with a procedural airliner fallback if remote loading fails.
+- [x] Expanded the airport with a glazed terminal face, control tower, hangar, apron, taxiway, runway edge lights and threshold markings.
+- [x] Added instanced meadow grass, coastal palms and shoreline rocks, with distance/forward visibility culling for vegetation.
+- [x] Added adaptive mobile render scaling: starts sharper, then lowers resolution only when measured FPS drops below target; raises detail again when FPS recovers.
+- [x] Shared one GLTF loader promise between the vehicle and aircraft to avoid duplicate loader requests.
+- [x] Rechecked the inline JavaScript blocks; both parse successfully.
+- [ ] Confirm the remote CC0 car and aircraft load in the phone browser (requires CDN access).
+- [ ] Confirm the sedan sits correctly on the road, faces forward, and inspect performance on the Condor NOVA 60i.
+- [ ] Replace procedural low-rise buildings with detailed optimized building assets in future passes.
+
+**Quality note:** the real sedan and passenger-airliner GLBs use CC0-licensed third-party assets loaded from a CDN; they need an internet connection. If they are unavailable, the fallback vehicle and plane remain visible. This is still a mobile-oriented prototype, not Forza-level realism, and frame rate has not yet been measured on the target phone.
