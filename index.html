@@ -2,16 +2,37 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#10191c"><title>OVERDRIVE — Open World Driving</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+.renderError{display:none;position:absolute;z-index:20;left:12px;right:12px;top:145px;padding:12px 14px;border:1px solid #ffb02e;border-radius:9px;background:#12191df2;color:#ffe0a1;font:12px/1.6 'IBM Plex Sans',sans-serif;white-space:normal;direction:rtl;text-align:right}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#14252a;color:#f4f5f0;font-family:'IBM Plex Sans',sans-serif;touch-action:none}#renderCanvas{position:absolute;inset:0;width:100%;height:100%;outline:0;touch-action:none}.top{position:absolute;z-index:2;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 13px) 16px 12px;display:flex;align-items:center;background:linear-gradient(#071014c9,transparent)}.brand{margin-right:auto;display:flex;gap:10px;align-items:center}.mark{border:1px solid #ffb02e;color:#ffb02e;border-radius:8px;padding:3px 8px;font:800 22px 'Bricolage Grotesque'}.brand b{display:block;letter-spacing:.15em;font:800 14px 'Bricolage Grotesque'}.brand small,.status,.mapBtn,.hud small,.bottom{font:9px 'IBM Plex Mono';letter-spacing:.1em;color:#c0cfca}.brand small{color:#9baaa5}.status{margin-right:14px}.status i{display:inline-block;width:6px;height:6px;background:#70d7a0;border-radius:50%;margin-right:6px}.mapBtn{background:#111c20bb;color:white;border:1px solid #ffffff55;border-radius:7px;padding:10px}.hud{position:absolute;z-index:2;top:76px;left:14px;display:flex;align-items:center;gap:12px;padding:10px 12px;background:#091318c9;border:1px solid #ffffff35;border-radius:10px;backdrop-filter:blur(8px)}.hud small{display:block;font-size:8px}.speed{font:600 27px 'IBM Plex Mono'}.speed em{font-size:9px;color:#adbbb5;font-style:normal}.gear{font:600 20px 'IBM Plex Mono';color:#ffb02e;border-left:1px solid #ffffff35;padding-left:12px}.area{border-left:1px solid #ffffff35;padding-left:12px;max-width:112px}.area b{display:block;font:600 9px 'IBM Plex Mono';margin-top:4px}.intro{position:absolute;z-index:2;left:7%;top:32%;max-width:300px;text-shadow:0 2px 20px #000}.intro.hide{display:none}.eyebrow{font:10px 'IBM Plex Mono';letter-spacing:.2em;color:#ffc15a}.intro h1{font:800 clamp(50px,13vw,82px)/.82 'Bricolage Grotesque';letter-spacing:-.06em;margin:14px 0}.intro h1 span{color:#ffb02e}.intro p{font-size:12px;color:#e1e8e3}.start{pointer-events:auto;background:#ffb02e;border:0;border-radius:6px;padding:13px 18px;font:700 11px 'IBM Plex Mono';letter-spacing:.1em}.controls{position:absolute;z-index:3;bottom:calc(env(safe-area-inset-bottom) + 38px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.group{display:flex;gap:8px}.controls button{height:54px;min-width:55px;border:1px solid #ffffff55;border-radius:11px;background:#0a171cc9;color:white;font:700 12px 'IBM Plex Mono';touch-action:none}.controls .gas{min-width:112px;background:#ffb02e;color:#201707;border-color:#ffca70}.controls .brake{color:#ffc0b7}.bottom{position:absolute;z-index:2;bottom:calc(env(safe-area-inset-bottom) + 10px);left:15px;right:15px;display:flex;justify-content:space-between;font-size:8px;text-shadow:0 1px 5px #000}.map{display:none;position:absolute;z-index:5;right:12px;top:70px;width:min(280px,80vw);padding:12px;background:#091318ed;border:1px solid #ffffff44;border-radius:10px}.map.open{display:block}.map canvas{width:100%;height:auto;background:#276c79;border-radius:6px}.map p{font-size:10px;color:#b5c4be}
 @media(max-width:500px){.status{display:none}.intro{top:31%}.hud{top:70px}.controls{bottom:calc(env(safe-area-inset-bottom) + 32px)}.controls button{height:51px;min-width:51px}.controls .gas{min-width:104px}.bottom{font-size:7px}}
 </style></head><body>
-<canvas id="renderCanvas"></canvas><header class="top"><div class="brand"><span class="mark">O</span><div><b>OVERDRIVE</b><small>OPEN WORLD / EARLY ACCESS</small></div></div><div class="status"><i></i>WORLD ONLINE</div><button class="mapBtn" id="mapToggle">▦ MAP</button></header>
+<canvas id="renderCanvas"></canvas><div id="renderError" class="renderError"></div><header class="top"><div class="brand"><span class="mark">O</span><div><b>OVERDRIVE</b><small>OPEN WORLD / EARLY ACCESS</small></div></div><div class="status"><i></i>3D LOADING</div><button class="mapBtn" id="mapToggle">▦ MAP</button></header>
 <section class="hud"><div><small>VEHICLE SPEED</small><div class="speed"><span id="speed">0</span><em> KM/H</em></div></div><div class="gear" id="gear">N</div><div class="area"><small>LOCATION</small><b id="area">COASTAL HIGHWAY</b></div></section>
 <section class="intro" id="intro"><div class="eyebrow">THE WORLD IS YOURS</div><h1>DRIVE<br><span>BEYOND.</span></h1><p>A new open road. A world waiting to be explored.</p><button class="start" id="start">START ENGINE ↗</button></section>
 <div class="controls"><div class="group"><button data-key="a">◀</button><button data-key="d">▶</button></div><div class="group"><button class="brake" data-key="s">BRAKE</button><button class="gas" data-key="w">ACCELERATE ＋</button></div></div>
 <div class="bottom"><span id="bottomArea">◉ COASTAL HIGHWAY</span><span>WEBGL / MOBILE</span></div>
 <div class="map" id="map"><b>WORLD MAP</b><canvas id="mapCanvas" width="500" height="320"></canvas><p>Island region · Prototype map layout.</p></div>
-<script src="https://cdn.babylonjs.com/babylon.js"></script><script>
+<script>
+window.__babylonReady=new Promise((resolve,reject)=>{
+ const sources=[
+  "https://cdn.babylonjs.com/babylon.js",
+  "https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js",
+  "https://unpkg.com/babylonjs@7.54.3/babylon.js"
+ ];
+ let index=0;
+ const next=()=>{
+  if(window.BABYLON&&window.BABYLON.Engine){resolve();return}
+  if(index>=sources.length){reject(new Error("لم نتمكن من تحميل محرك Babylon.js من مصادر CDN المتاحة."));return}
+  const script=document.createElement("script");
+  script.src=sources[index++];script.async=true;script.timeout=12000;
+  script.onload=()=>{if(window.BABYLON&&window.BABYLON.Engine)resolve();else next()};
+  script.onerror=next;script.ontimeout=next;document.head.appendChild(script);
+ };
+ next();
+});
+</script><script>
+window.__babylonReady.then(()=>{
+try{
 (()=>{
 const canvas=document.getElementById('renderCanvas'), engine=new BABYLON.Engine(canvas,false,{preserveDrawingBuffer:false,stencil:false,antialias:false,powerPreference:'high-performance'});engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio*.72));
 const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.48,.68,.76,1);
@@ -121,4 +142,16 @@ document.getElementById('mapToggle').addEventListener('click',()=>document.getEl
 let mc=document.getElementById('mapCanvas').getContext('2d');mc.fillStyle='#276c79';mc.fillRect(0,0,500,320);mc.fillStyle='#71855b';mc.beginPath();mc.moveTo(115,22);mc.lineTo(290,12);mc.lineTo(390,42);mc.lineTo(460,115);mc.lineTo(425,235);mc.lineTo(335,288);mc.lineTo(210,273);mc.lineTo(140,310);mc.lineTo(55,245);mc.lineTo(25,145);mc.lineTo(70,70);mc.closePath();mc.fill();mc.fillStyle='#276c79';mc.beginPath();mc.ellipse(170,160,42,85,-.2,0,Math.PI*2);mc.ellipse(295,228,45,32,-.2,0,Math.PI*2);mc.ellipse(300,90,35,25,.1,0,Math.PI*2);mc.fill();mc.fillStyle='#647a50';mc.beginPath();mc.ellipse(75,245,40,28,-.4,0,Math.PI*2);mc.fill();mc.strokeStyle='#d2c6a3';mc.lineWidth=7;mc.beginPath();mc.moveTo(250,15);mc.lineTo(260,300);mc.moveTo(35,165);mc.lineTo(450,145);mc.moveTo(105,55);mc.lineTo(380,255);mc.stroke();mc.strokeStyle='#8c9280';mc.lineWidth=3;for(let x=175;x<335;x+=28){mc.beginPath();mc.moveTo(x,105);mc.lineTo(x,230);mc.stroke()}mc.fillStyle='#b5c58a';mc.beginPath();mc.moveTo(75,40);mc.lineTo(145,20);mc.lineTo(210,55);mc.lineTo(185,95);mc.lineTo(110,100);mc.closePath();mc.fill();mc.fillStyle='#ffb02e';mc.beginPath();mc.arc(250,190,7,0,Math.PI*2);mc.fill();mc.fillStyle='white';mc.font='bold 14px monospace';mc.fillText('METRO',270,180);mc.font='11px monospace';mc.fillText('PORT',305,255);mc.fillText('HIGHLANDS',80,55);
 engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());
 })();
+}catch(error){
+ console.error("OVERDRIVE 3D init failed:",error);
+ const box=document.getElementById("renderError");
+ box.style.display="block";
+ box.textContent="تعذر تشغيل العالم ثلاثي الأبعاد: "+(error&&error.message?error.message:String(error));
+}
+},error=>{
+ console.error("OVERDRIVE engine load failed:",error);
+ const box=document.getElementById("renderError");
+ box.style.display="block";
+ box.textContent="تعذر تحميل محرك 3D. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة. التفاصيل: "+(error&&error.message?error.message:String(error));
+});
 </script></body></html>
