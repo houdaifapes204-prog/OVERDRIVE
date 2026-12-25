@@ -64,7 +64,7 @@ for(let i=0;i<p.length;i+=3){
  let height=low*(1-urban*.8)+mountains;
  p[i+1]=-5.2+shore*(5.35+height);
  let h=p[i+1];
- let c=h>34?new BABYLON.Color4(.43,.45,.43,1):h>12?new BABYLON.Color4(.37,.43,.34,1):h<.7?new BABYLON.Color4(.72,.68,.52,1):new BABYLON.Color4(.36,.48,.31,1);
+ let c=h>72?new BABYLON.Color4(.42,.43,.42,1):h>30?new BABYLON.Color4(.40,.46,.38,1):h>12?new BABYLON.Color4(.39,.49,.34,1):h<.7?new BABYLON.Color4(.74,.69,.53,1):new BABYLON.Color4(.34,.47,.29,1);
  terrainColors.push(c.r,c.g,c.b,c.a);
 }
 island.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);
@@ -78,6 +78,7 @@ const makeChunk=(name,x,z,range)=>{let root=new BABYLON.TransformNode(name,scene
 const downtown=makeChunk('chunk-central-metropolis',0,0,650),westTown=makeChunk('chunk-west-waterfront',-330,-115,470),eastTown=makeChunk('chunk-east-peninsula',350,135,500),northTown=makeChunk('chunk-north-coast',-80,370,460),airportChunk=makeChunk('chunk-airport',420,-265,470),forestChunk=makeChunk('chunk-highland-forest',-100,400,520);
 const attach=(mesh,root)=>{mesh.parent=root;return mesh};
 const roadShoulder=mat('road-shoulder','#747772'),roadCurb=mat('road-curb','#b4b4a8'),roadLine=mat('road-line','#e8e5d9');
+const guardrailMetal=mat('guardrail-metal','#68747a');guardrailMetal.specularColor=new BABYLON.Color3(.55,.58,.6);guardrailMetal.specularPower=55;
 roadShoulder.specularColor=new BABYLON.Color3(.05,.05,.05);
 roadLine.emissiveColor=new BABYLON.Color3(.055,.05,.035);
 const terrainHeightAt=(x,z)=>{
@@ -148,6 +149,25 @@ const addRoad=(name,control,width=13,options={})=>{
   roadZones.push({x:(p.x+q.x)*.5,z:(p.z+q.z)*.5,w:width,d:len+1.4,r:Math.atan2(dx,dz)});
  }
  if(options.dashes)roadDash(path,options.dashSpacing||25);
+ if(options.guardrails){
+  const railMat=guardrailMetal;
+  for(const side of (options.guardrailSides||[-1,1])){
+   let previous=null;
+   for(let i=3;i<path.length;i+=4){
+    const p=path[i],a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)];
+    const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
+    const x=p.x+nx*side*(width*.5+1.0),z=p.z+nz*side*(width*.5+1.0),ground=terrainHeightAt(x,z);
+    const post=BABYLON.MeshBuilder.CreateCylinder(name+'-guardrail-post',{height:1.05,diameter:.14,tessellation:7},scene);
+    post.position.set(x,ground+.62,z);post.material=railMat;post.isPickable=false;
+    if(previous){
+     const sx=x-previous.x,sz=z-previous.z,span=Math.hypot(sx,sz);
+     const rail=BABYLON.MeshBuilder.CreateBox(name+'-guardrail-beam',{width:.16,height:.16,depth:span+.25},scene);
+     rail.position.set((x+previous.x)*.5,ground+.96,(z+previous.z)*.5);rail.rotation.y=Math.atan2(sx,sz);rail.material=railMat;rail.isPickable=false;
+    }
+    previous={x,z};
+   }
+  }
+ }
  if(options.sidewalks){
   for(const side of [-1,1]){
    const offset=side*(width*.5+2.1);
@@ -163,7 +183,7 @@ const coastalLoop=addRoad('coastal-grand-loop',[
  {x:-420,z:-185},{x:-400,z:-285},{x:-300,z:-345},{x:-145,z:-365},{x:35,z:-350},
  {x:215,z:-300},{x:360,z:-215},{x:425,z:-85},{x:405,z:75},{x:310,z:220},
  {x:165,z:315},{x:-15,z:350},{x:-190,z:315},{x:-335,z:230},{x:-420,z:90},{x:-435,z:-35}
-],15,{dashes:true,dashSpacing:27});
+],15,{dashes:true,dashSpacing:27,guardrails:true,guardrailSides:[-1]});
 const coastToCity=addRoad('coast-to-city-highway',[
  {x:-430,z:-155},{x:-340,z:-105},{x:-275,z:-35},{x:-215,z:55},{x:-125,z:95},
  {x:-45,z:55},{x:25,z:-20},{x:120,z:-70},{x:220,z:-48},{x:315,z:15},{x:430,z:125}
@@ -175,7 +195,7 @@ const southernExpress=addRoad('southern-coastal-express',[
 const mountainPass=addRoad('mountain-pass',[
  {x:-150,z:80},{x:-205,z:145},{x:-190,z:215},{x:-120,z:278},
  {x:-25,z:330},{x:70,z:390},{x:120,z:465}
-],11,{dashes:true,dashSpacing:23});
+],11,{dashes:true,dashSpacing:23,guardrails:true});
 const harborRoad=addRoad('east-harbor-boulevard',[
  {x:115,z:-65},{x:205,z:-90},{x:275,z:-155},{x:355,z:-175},{x:430,z:-125},{x:475,z:-55}
 ],13,{dashes:true,dashSpacing:24});
@@ -248,12 +268,25 @@ for(let i=0;i<60;i++){
  let x=-235+rand()*370,z=275+rand()*170;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;let h=5+rand()*16;building(northTown,x,z,10+rand()*11,10+rand()*12,h,i);
 }
 
-for(let i=0;i<190;i++){
+const trunkPrototype=BABYLON.MeshBuilder.CreateCylinder('tree-trunk-prototype',{height:3.3,diameter:.36,tessellation:7},scene);trunkPrototype.material=trunkMat;trunkPrototype.isVisible=false;
+const pinePrototype=BABYLON.MeshBuilder.CreateCylinder('pine-canopy-prototype',{height:8,diameterTop:0,diameterBottom:5.1,tessellation:7},scene);pinePrototype.material=treeMat;pinePrototype.isVisible=false;
+const leafPrototype=BABYLON.MeshBuilder.CreateSphere('broadleaf-canopy-prototype',{diameter:4.6,segments:7},scene);leafPrototype.material=treeMat;leafPrototype.isVisible=false;
+const leafLight=mat('leaf-light','#456b48');
+const roundLeafPrototype=BABYLON.MeshBuilder.CreateSphere('round-leaf-prototype',{diameter:3.2,segments:6},scene);roundLeafPrototype.material=leafLight;roundLeafPrototype.isVisible=false;
+for(let i=0;i<170;i++){
  let x=-520+rand()*900,z=270+rand()*270;
  if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;
  if(Math.abs(x)<270&&z<365)continue;
- let trunk=BABYLON.MeshBuilder.CreateCylinder('forest-trunk',{height:3,diameter:.48},scene);trunk.position.set(x,1.5,z);trunk.material=trunkMat;attach(trunk,forestChunk);
- let crown=BABYLON.MeshBuilder.CreateCylinder('forest-crown',{height:7+rand()*5,diameterTop:0,diameterBottom:4+rand()*3,tessellation:5},scene);crown.position.set(x,5,z);crown.material=treeMat;attach(crown,forestChunk);
+ const ground=terrainHeightAt(x,z),scale=.72+rand()*.68;
+ const trunk=trunkPrototype.createInstance('forest-trunk');trunk.parent=forestChunk;trunk.position.set(x,ground+1.6*scale,z);trunk.scaling.set(scale,scale,scale);
+ if(rand()<.58){
+  const crown=pinePrototype.createInstance('forest-pine-crown');crown.parent=forestChunk;crown.position.set(x,ground+5.3*scale,z);crown.scaling.set(scale,scale,scale);
+ }else{
+  const crown=leafPrototype.createInstance('forest-broad-crown');crown.parent=forestChunk;crown.position.set(x,ground+4.1*scale,z);crown.scaling.set(scale*1.1,scale*.92,scale);
+  for(const k of [-1,1]){
+   const l=roundLeafPrototype.createInstance('forest-leaf-cluster');l.parent=forestChunk;l.position.set(x+k*1.25*scale,ground+4.8*scale,z+(k*.42)*scale);l.scaling.set(scale*.8,scale*.72,scale*.8);
+  }
+ }
 }
 for(let i=0;i<38;i++){
  let x=-360+i*13,z=355+Math.sin(i*.31)*54,h=28+rand()*65;
