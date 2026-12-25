@@ -176,3 +176,14 @@
 - [ ] Verify collision behaviour on steep edges and compare FPS on the Condor NOVA 60i.
 
 **Limitations:** Road-centred movement retains the existing road safety path; this change improves off-road checks but is not a full rigid-body physics engine. FPS-aware visibility hides meshes from rendering; it does not unload already-created geometry from memory.
+
+
+## Recovery control and corrected adaptive 480p baseline (2026-12-25)
+- [x] Added a RECOVER CAR button that returns the vehicle to its latest safe position and resets speed and tilt.
+- [x] Added a cockpit-only dashboard and steering wheel visibility mode so fallback cockpit parts also show when the imported sedan is active.
+- [x] Replaced the fixed 1.68 adaptive-resolution recovery floor with the viewport-derived 480p baseline; when FPS recovers the render scale moves back toward the intended target.
+- [x] Recalculate the 480p target after device orientation or viewport resize changes.
+- [x] Updated README controls, asset size, rendering limitations and known unfinished work.
+- [ ] Confirm recovery, cockpit view and resolution recovery on the actual Android phone.
+
+**Performance limitation:** the target is an approximate internal render height based on the viewport; the adaptive controller may lower it when frame rate is poor. Procedural chunks remain allocated in memory even when hidden.
