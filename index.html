@@ -23,14 +23,16 @@ const grass=mat('grass','#637d54'),sand=mat('sand','#c7b487'),asphalt=mat('aspha
 scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.00042;scene.fogColor=new BABYLON.Color3(.48,.68,.76);
 let ocean=BABYLON.MeshBuilder.CreateGround('ocean',{width:2600,height:2200,subdivisions:2},scene);ocean.position.y=-2.9;ocean.material=sea;
 const ellipse=(x,z,cx,cz,rx,rz)=>1-Math.sqrt(((x-cx)/rx)**2+((z-cz)/rz)**2);
+const landScore=(x,z)=>Math.max(ellipse(x,z,0,0,455,330),ellipse(x,z,300,145,350,250),ellipse(x,z,-90,340,300,205),ellipse(x,z,25,-365,360,175),ellipse(x,z,-420,-145,205,180),ellipse(x,z,445,-225,190,185));
+const bayScore=(x,z)=>Math.max(ellipse(x,z,-175,5,145,205),ellipse(x,z,80,-190,138,112),ellipse(x,z,265,-72,170,92),ellipse(x,z,55,245,112,78));
 let island=BABYLON.MeshBuilder.CreateGround('OVERDRIVE-coastland',{width:1500,height:1200,subdivisions:190},scene),p=island.getVerticesData(BABYLON.VertexBuffer.PositionKind);
 const hill=(x,z,cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2)*1.35);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const terrainColors=[];
 for(let i=0;i<p.length;i+=3){
  let x=p[i],z=p[i+2];
- let land=Math.max(ellipse(x,z,0,0,455,330),ellipse(x,z,300,145,350,250),ellipse(x,z,-90,340,300,205),ellipse(x,z,25,-365,360,175),ellipse(x,z,-420,-145,205,180),ellipse(x,z,445,-225,190,185));
- let bays=Math.max(ellipse(x,z,-175,5,145,205),ellipse(x,z,80,-190,138,112),ellipse(x,z,265,-72,170,92),ellipse(x,z,55,245,112,78));
+ let land=landScore(x,z);
+ let bays=bayScore(x,z);
  let edge=land-Math.max(0,bays)*1.55;
  let shore=clamp((edge+.085)*5.2,0,1);
  let urban= Math.exp(-((x/300)**2+(z/240)**2)*1.8);
@@ -74,19 +76,20 @@ for(let x=-180;x<=180;x+=25)for(let z=-145;z<=145;z+=25){
  building(downtown,x+(rand()-.5)*6,z+(rand()-.5)*6,w,d,h,Math.floor(rand()*7));
 }
 for(let i=0;i<130;i++){
- let x=-420+rand()*190,z=-285+rand()*520;if(Math.abs(x+330)<115&&Math.abs(z+110)<170)continue;
+ let x=-420+rand()*190,z=-285+rand()*520;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;if(Math.abs(x+330)<115&&Math.abs(z+110)<170)continue;
  let h=5+rand()*14;building(westTown,x,z,9+rand()*8,9+rand()*10,h,i);
 }
 for(let i=0;i<150;i++){
- let x=230+rand()*300,z=-30+rand()*380;if(Math.abs(x-350)<80&&Math.abs(z-140)<90)continue;
+ let x=230+rand()*300,z=-30+rand()*380;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;if(Math.abs(x-350)<80&&Math.abs(z-140)<90)continue;
  let h=7+rand()*24;building(eastTown,x,z,9+rand()*12,9+rand()*12,h,i);
 }
 for(let i=0;i<95;i++){
- let x=-235+rand()*370,z=275+rand()*170,h=5+rand()*16;building(northTown,x,z,10+rand()*11,10+rand()*12,h,i);
+ let x=-235+rand()*370,z=275+rand()*170;if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;let h=5+rand()*16;building(northTown,x,z,10+rand()*11,10+rand()*12,h,i);
 }
 const treeMat=mat('pine','#31523d'),trunkMat=mat('trunk','#584331'),rockMat=mat('mountain-rock','#777b75');
 for(let i=0;i<330;i++){
  let x=-520+rand()*900,z=270+rand()*270;
+ if(landScore(x,z)<.04||bayScore(x,z)>.02)continue;
  if(Math.abs(x)<270&&z<365)continue;
  let trunk=BABYLON.MeshBuilder.CreateCylinder('forest-trunk',{height:3,diameter:.48},scene);trunk.position.set(x,1.5,z);trunk.material=trunkMat;attach(trunk,forestChunk);
  let crown=BABYLON.MeshBuilder.CreateCylinder('forest-crown',{height:7+rand()*5,diameterTop:0,diameterBottom:4+rand()*3,tessellation:5},scene);crown.position.set(x,5,z);crown.material=treeMat;attach(crown,forestChunk);
@@ -115,7 +118,7 @@ let speed=0,steer=0,yaw=0,last=performance.now(),hudTimer=0;
 scene.onBeforeRenderObservable.add(()=>{for(const c of chunks){const active=Math.hypot(car.position.x-c.x,car.position.z-c.z)<c.range;if(active!==c.enabled){c.root.setEnabled(active);c.enabled=active}}let now=performance.now(),dt=Math.min(.04,(now-last)/1000);last=now;let throttle=keys.has('w')||keys.has('arrowup'),brake=keys.has('s')||keys.has('arrowdown'),left=keys.has('a')||keys.has('arrowleft'),right=keys.has('d')||keys.has('arrowright');if(throttle)speed=Math.min(48,speed+17*dt);else speed*=Math.pow(.982,dt*60);if(brake)speed=Math.max(-7,speed-30*dt);steer+=(Number(right)-Number(left)-steer)*Math.min(1,dt*7);yaw+=steer*speed*.006*dt*60;car.rotation.y=yaw;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;car.position.y=.5+Math.sin(now*.008)*.018*Math.min(1,Math.abs(speed)/10);wheels.forEach(w=>w.rotation.x+=speed*dt*1.6);hudTimer+=dt;if(hudTimer>.12){let area=Math.abs(car.position.x)>90?'CITY DISTRICT':Math.abs(car.position.z)>150?'GREEN HIGHLANDS':'COASTAL HIGHWAY';document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6);document.getElementById('gear').textContent=speed<-.5?'R':speed>.5?'D':'N';document.getElementById('area').textContent=area;document.getElementById('bottomArea').textContent='◉ '+area;hudTimer=0}});
 document.getElementById('start').addEventListener('click',()=>document.getElementById('intro').classList.add('hide'));
 document.getElementById('mapToggle').addEventListener('click',()=>document.getElementById('map').classList.toggle('open'));
-let mc=document.getElementById('mapCanvas').getContext('2d');mc.fillStyle='#276c79';mc.fillRect(0,0,500,320);mc.fillStyle='#687c53';mc.beginPath();mc.moveTo(95,20);mc.lineTo(365,15);mc.lineTo(450,105);mc.lineTo(410,265);mc.lineTo(290,305);mc.lineTo(85,255);mc.lineTo(45,120);mc.closePath();mc.fill();mc.strokeStyle='#ddd3ad';mc.lineWidth=8;mc.beginPath();mc.moveTo(250,20);mc.lineTo(250,300);mc.moveTo(50,155);mc.lineTo(450,155);mc.stroke();mc.fillStyle='#ffb02e';mc.beginPath();mc.arc(250,200,8,0,Math.PI*2);mc.fill();mc.fillStyle='white';mc.font='14px monospace';mc.fillText('CITY',270,190);mc.fillText('HIGHLANDS',105,80);
+let mc=document.getElementById('mapCanvas').getContext('2d');mc.fillStyle='#276c79';mc.fillRect(0,0,500,320);mc.fillStyle='#71855b';mc.beginPath();mc.moveTo(115,22);mc.lineTo(290,12);mc.lineTo(390,42);mc.lineTo(460,115);mc.lineTo(425,235);mc.lineTo(335,288);mc.lineTo(210,273);mc.lineTo(140,310);mc.lineTo(55,245);mc.lineTo(25,145);mc.lineTo(70,70);mc.closePath();mc.fill();mc.fillStyle='#276c79';mc.beginPath();mc.ellipse(170,160,42,85,-.2,0,Math.PI*2);mc.ellipse(295,228,45,32,-.2,0,Math.PI*2);mc.ellipse(300,90,35,25,.1,0,Math.PI*2);mc.fill();mc.fillStyle='#647a50';mc.beginPath();mc.ellipse(75,245,40,28,-.4,0,Math.PI*2);mc.fill();mc.strokeStyle='#d2c6a3';mc.lineWidth=7;mc.beginPath();mc.moveTo(250,15);mc.lineTo(260,300);mc.moveTo(35,165);mc.lineTo(450,145);mc.moveTo(105,55);mc.lineTo(380,255);mc.stroke();mc.strokeStyle='#8c9280';mc.lineWidth=3;for(let x=175;x<335;x+=28){mc.beginPath();mc.moveTo(x,105);mc.lineTo(x,230);mc.stroke()}mc.fillStyle='#b5c58a';mc.beginPath();mc.moveTo(75,40);mc.lineTo(145,20);mc.lineTo(210,55);mc.lineTo(185,95);mc.lineTo(110,100);mc.closePath();mc.fill();mc.fillStyle='#ffb02e';mc.beginPath();mc.arc(250,190,7,0,Math.PI*2);mc.fill();mc.fillStyle='white';mc.font='bold 14px monospace';mc.fillText('METRO',270,180);mc.font='11px monospace';mc.fillText('PORT',305,255);mc.fillText('HIGHLANDS',80,55);
 engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());
 })();
 </script></body></html>
