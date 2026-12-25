@@ -374,11 +374,42 @@ for(let i=0;i<38;i++){
  let peak=BABYLON.MeshBuilder.CreateCylinder('mountain-peak',{height:h,diameterTop:1.8,diameterBottom:25+rand()*24,tessellation:6},scene);peak.position.set(x,h*.43,z);peak.material=rockMat;attach(peak,forestChunk);
 }
 for(let i=0;i<34;i++){let a=i*Math.PI/17,x=418*Math.cos(a),z=310*Math.sin(a),b=BABYLON.MeshBuilder.CreateDisc('sandy-cove',{radius:12+rand()*10,tessellation:18},scene);b.position.set(x,.08,z);b.scaling.set(1,.12,.62);b.rotation.y=-a;b.material=sand}
+const palmChunk=makeChunk('chunk-coastal-palms-and-rocks',0,0,760);
+const palmBark=mat('palm-trunk-material','#8d704b'),palmLeaf=mat('palm-leaf-material','#346744'),palmLeafLight=mat('palm-leaf-light','#56814a');
+const palmTrunkPrototype=BABYLON.MeshBuilder.CreateCylinder('palm-trunk-prototype',{height:6.4,diameter:.46,tessellation:7},scene);palmTrunkPrototype.material=palmBark;palmTrunkPrototype.isVisible=false;
+const palmFrondA=BABYLON.MeshBuilder.CreatePlane('palm-frond-a-prototype',{width:.72,height:4.9,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);palmFrondA.material=palmLeaf;palmFrondA.isVisible=false;
+const palmFrondB=BABYLON.MeshBuilder.CreatePlane('palm-frond-b-prototype',{width:.62,height:4.1,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);palmFrondB.material=palmLeafLight;palmFrondB.isVisible=false;
+for(let i=0;i<42;i++){
+ const angle=i*Math.PI*2/42,rx=418+Math.sin(i*1.71)*12,rz=298+Math.cos(i*1.23)*17;
+ const x=Math.cos(angle)*rx,z=Math.sin(angle)*rz;
+ if(landScore(x,z)<.01||bayScore(x,z)>.04)continue;
+ if(nearRoad(x,z,9))continue;
+ const ground=terrainHeightAt(x,z),scale=.8+rand()*.36,lean=(rand()-.5)*.14;
+ const trunk=palmTrunkPrototype.createInstance('coastal-palm-trunk');trunk.parent=palmChunk;trunk.position.set(x,ground+3.05*scale,z);trunk.scaling.set(scale,scale,scale);trunk.rotation.z=lean;
+ for(let k=0;k<7;k++){
+  const a=k*Math.PI*2/7+(i%3)*.2,leaf=(k%2?palmFrondA:palmFrondB).createInstance('coastal-palm-frond');
+  leaf.parent=palmChunk;leaf.position.set(x+Math.cos(a)*1.35*scale,ground+6*scale,z+Math.sin(a)*1.35*scale);
+  leaf.rotation.set(Math.PI*.12,0,-Math.cos(a)*.65);leaf.rotation.y=a;leaf.scaling.set(scale,scale,scale);
+ }
+}
+const shoreRock=mat('shore-rock-material','#777a74');
+const rockPrototype=BABYLON.MeshBuilder.CreateSphere('shore-rock-prototype',{diameter:2.2,segments:6},scene);rockPrototype.material=shoreRock;rockPrototype.isVisible=false;
+for(let i=0;i<58;i++){
+ const a=i*.79,x=414*Math.cos(a),z=294*Math.sin(a);
+ if(landScore(x,z)<-.15||bayScore(x,z)>.12)continue;
+ const rock=rockPrototype.createInstance('shoreline-rock');rock.parent=palmChunk;
+ const size=.45+rand()*1.45;rock.position.set(x,terrainHeightAt(x,z)+size*.42,z);
+ rock.scaling.set(size*1.25,size*.62,size);rock.rotation.set(rand()*.3,rand()*Math.PI,rand()*.22);
+}
 const port=BABYLON.MeshBuilder.CreateBox('commercial-port-apron',{width:155,height:.5,depth:100},scene);port.position.set(260,.15,-175);port.material=concrete;
 for(let i=0;i<7;i++){let dock=BABYLON.MeshBuilder.CreateBox('container-pier',{width:10,height:.8,depth:65},scene);dock.position.set(205+i*18,.45,-230);dock.material=bridgeMat}
 for(let i=0;i<34;i++){let box=BABYLON.MeshBuilder.CreateBox('shipping-container',{width:10,height:5,depth:22},scene);box.position.set(215+(i%6)*18,3,-160+Math.floor(i/6)*24);box.material=facades[i%facades.length]}
 const runway=BABYLON.MeshBuilder.CreateBox('airport-runway',{width:70,height:.35,depth:310},scene);runway.position.set(445,.58,-330);runway.material=asphalt;attach(runway,airportChunk);
 for(let z=-475;z<-185;z+=24){let stripe=BABYLON.MeshBuilder.CreateBox('runway-marking',{width:1.2,height:.05,depth:12},scene);stripe.position.set(445,.72,z);stripe.material=line;attach(stripe,airportChunk)}
+const runwayEdgeGlow=mat('runway-edge-lights','#d8e9ec');runwayEdgeGlow.emissiveColor=new BABYLON.Color3(.5,.68,.72);runwayEdgeGlow.disableLighting=true;
+for(let z=-470;z<-185;z+=18)for(const side of [-1,1]){const light=BABYLON.MeshBuilder.CreateSphere('runway-edge-light',{diameter:.48,segments:6},scene);light.position.set(445+side*35.4,.83,z);light.material=runwayEdgeGlow;attach(light,airportChunk);}
+for(let x=423;x<=467;x+=5.5){const bar=BABYLON.MeshBuilder.CreateBox('runway-threshold-bar',{width:2.7,height:.045,depth:.72},scene);bar.position.set(x,.79,-472);bar.material=line;attach(bar,airportChunk);}
+
 const terminal=BABYLON.MeshBuilder.CreateBox('airport-terminal',{width:100,height:12,depth:32},scene);terminal.position.set(445,6, -145);terminal.material=facades[2];attach(terminal,airportChunk);
 const airportGlass=mat('airport-curtain-wall','#8bb5c1');airportGlass.alpha=.78;airportGlass.specularColor=new BABYLON.Color3(.72,.83,.88);airportGlass.specularPower=120;
 const airportTrim=mat('airport-metal-trim','#56666d'),terminalRoof=mat('terminal-roof','#c4c4b9');
@@ -500,7 +531,7 @@ const buildFallbackAirliner=(parent,name,scale=1)=>{
  return root;
 };
 const parkedAircraftFallback=buildFallbackAirliner(airportChunk,'parked-airliner-fallback',.98);
-parkedAircraftFallback.position.set(445,3.9,-330);parkedAircraftFallback.rotation.y=Math.PI;
+parkedAircraftFallback.position.set(445,3.57,-330);parkedAircraftFallback.rotation.y=Math.PI;
 const skyAircraftFallback=buildFallbackAirliner(aircraftTrafficChunk,'sky-airliner-fallback',.45);
 skyAircraftFallback.position.set(0,110,0);
 (async()=>{
