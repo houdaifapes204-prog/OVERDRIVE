@@ -1,0 +1,38 @@
+name: Validate OVERDRIVE JavaScript
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract and validate every inline script
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, re.IGNORECASE)
+          if not scripts:
+              raise SystemExit("No inline scripts found")
+          for index, script in enumerate(scripts):
+              Path(f"/tmp/overdrive-{index}.js").write_text(script, encoding="utf-8")
+          print(f"Extracted {len(scripts)} script blocks")
+          PY
+          for script in /tmp/overdrive-*.js; do
+            node --check "$script"
+          done
