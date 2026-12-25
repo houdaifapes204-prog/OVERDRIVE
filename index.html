@@ -86,8 +86,8 @@ const bridge=(name,x1,z1,x2,z2,w)=>{let m=seg(name,x1,z1,x2,z2,w);m.position.y=.
 bridge('west-bay-bridge',-300,-5,-85,-125,18);bridge('inner-harbor-bridge',30,-215,230,-120,17);bridge('east-harbor-bridge',210,-110,410,-40,16);
 let seed=9173,rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const facades=['#8b918e','#777f83','#b0a18b','#626e75','#9a9a8d','#82949a','#656e70'].map((c,i)=>mat('city-facade-'+i,c));
-const roof=mat('roof-concrete','#454d50'),window=mat('tower-glass','#42616b'),towerMats=['#53666b','#6e7d7d','#8a9690','#596d75'].map((c,i)=>mat('tower-'+i,c));
-const building=(root,x,z,w,d,h,idx)=>{let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){for(let k=1;k<2;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-window-band',{width:w+.035,height:.38,depth:d+.035},scene);band.position.set(x,h*k/4,z);band.material=window;attach(band,root)}}};
+const roof=mat('roof-concrete','#454d50'),towerMats=['#53666b','#6e7d7d','#8a9690','#596d75'].map((c,i)=>mat('tower-'+i,c)),towerGlass=mat('tower-glass','#42616b');
+const building=(root,x,z,w,d,h,idx)=>{let b=BABYLON.MeshBuilder.CreateBox('city-building',{width:w,height:h,depth:d},scene);b.position.set(x,h/2+.18,z);b.material=h>28?towerMats[idx%towerMats.length]:facades[idx%facades.length];attach(b,root);let r=BABYLON.MeshBuilder.CreateBox('roof-detail',{width:w*.9,height:.35,depth:d*.9},scene);r.position.set(x,h+.35,z);r.material=roof;attach(r,root);if(h>24){for(let k=1;k<2;k++){let band=BABYLON.MeshBuilder.CreateBox('tower-window-band',{width:w+.035,height:.38,depth:d+.035},scene);band.position.set(x,h*k/4,z);band.material=towerGlass;attach(band,root)}}};
 for(let x=-180;x<=180;x+=28)for(let z=-145;z<=145;z+=30){
  if(Math.abs(x)<18||Math.abs(z+8)<16)continue;
  let core=Math.abs(x)<112&&Math.abs(z)<100;
