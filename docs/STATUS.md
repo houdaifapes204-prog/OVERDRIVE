@@ -17,7 +17,8 @@
 ## Still required
 - [ ] Confirm the scene renders on the target Android browser after Pages redeploys.
 - [ ] Real chunk loading/unloading (current district visibility is culling, not full memory streaming).
-- [ ] Collision and improved vehicle physics.
+- [x] Basic building collision checks, safe-ground rejection and low-speed recovery.
+- [ ] Advanced suspension, tyre simulation and full vehicle physics.
 - [ ] Better road/terrain alignment and detailed building/vehicle models.
 - [ ] Performance profiling on Condor NOVA 60i.
 
@@ -121,3 +122,18 @@
 - [ ] Advanced suspension, tyre simulation, and true memory-unloading chunk streaming remain future work.
 
 **Testing note:** the code changes are committed, but the target phone has not been tested in this session. The new GitHub Actions check was added; its execution result has not yet been confirmed by the available run-status query.
+
+
+## Driving stability and sharper mobile rendering (2026-12-25)
+- [x] Split fast vehicle movement into short substeps to reduce passing through buildings and unsafe shoreline gaps.
+- [x] Tightened the off-road shoreline safety margin and preserve the last safe ground position.
+- [x] Smooth the car's ride height and align its pitch/roll to nearby terrain slopes.
+- [x] Make meadow visibility follow the direction of travel, including reverse driving.
+- [x] Add nearby-building camera obstruction checks and raise the camera when nearby terrain would hide it.
+- [x] Improve touch-camera handling: single-pointer orbit, bounded rotation, vertical framing control and double-tap reset.
+- [x] Render with device-pixel-ratio-aware scaling, higher-detail 384px surface textures and stronger anisotropic filtering.
+- [x] Reduce distant fog and tighten the shadow depth range to preserve more scene detail.
+- [x] Keep resolution adaptive: reduce render resolution when measured FPS falls, then gradually restore it when performance recovers.
+- [ ] Confirm the new visual quality and controls on the Condor NOVA 60i and measure its actual frame rate.
+
+**Performance limitation:** district and vegetation chunks are currently hidden outside the nearby range; this reduces rendering work but does not unload their geometry from memory. The game still needs on-device profiling and later true chunk streaming.
