@@ -182,18 +182,21 @@ camera.lockedTarget=chassis;
    plugin.onload=resolve;plugin.onerror=()=>reject(new Error("GLB loader library failed to load"));
    document.head.appendChild(plugin);
   });
-  const loaded=await BABYLON.SceneLoader.ImportMeshAsync(null,"./assets/","overdrive-car.glb",scene);
+  const loaded=await BABYLON.SceneLoader.ImportMeshAsync(null,"./assets/","sample.glb",scene);
   const fallbackNodes=car.getChildren().slice();
+  const modelRoot=new BABYLON.TransformNode("supplied-car-model-root",scene);
+  modelRoot.parent=car;
+  modelRoot.position.y=.55;
+  modelRoot.scaling.setAll(4.5);
   const roots=(loaded.rootNodes&&loaded.rootNodes.length)?loaded.rootNodes:loaded.meshes.filter(m=>!m.parent);
-  if(!roots.length)throw new Error("GLB loaded without a root node");
-  roots.forEach(root=>{root.parent=car;root.scaling.scaleInPlace(4.5);});
+  if(!roots.length)throw new Error("sample.glb loaded without a root node");
+  roots.forEach(root=>{root.parent=modelRoot;});
   fallbackNodes.forEach(n=>n.setEnabled(false));
-  const target=loaded.meshes.find(m=>m.getTotalVertices&&m.getTotalVertices()>0);
-  if(target)camera.lockedTarget=target;
-  const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>CAR MODEL READY';
-  console.info("OVERDRIVE supplied GLB vehicle loaded",loaded);
+  const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>MODEL SAMPLE.GLB';
+  console.info("OVERDRIVE uploaded assets/sample.glb loaded",loaded);
  }catch(err){
-  console.warn("Optional supplied vehicle GLB not loaded; retaining procedural fallback:",err);
+  const status=document.querySelector(".status");if(status)status.innerHTML='<i></i>PROCEDURAL VEHICLE';
+  console.warn("assets/sample.glb failed; retaining procedural fallback:",err);
  }
 })();
 const keys=new Set();function setKey(k,on){on?keys.add(k):keys.delete(k)}
