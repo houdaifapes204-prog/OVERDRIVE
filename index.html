@@ -96,13 +96,22 @@ const sunGlow=skyCtx.createRadialGradient(760,142,4,760,142,150);
 sunGlow.addColorStop(0,'rgba(255,246,218,.95)');sunGlow.addColorStop(.18,'rgba(255,231,184,.38)');sunGlow.addColorStop(1,'rgba(255,232,195,0)');
 skyCtx.fillStyle=sunGlow;skyCtx.fillRect(590,0,340,300);
 let cloudSeed=317;const cloudRand=()=>{cloudSeed=(cloudSeed*1664525+1013904223)>>>0;return cloudSeed/4294967296;};
+// Soft, layered Mediterranean cloud formations: broad cumulus groups plus high cirrus.
 for(let layer=0;layer<3;layer++){
- for(let i=0;i<38;i++){
-  const cx=cloudRand()*1024,cy=90+layer*74+cloudRand()*58,rx=24+cloudRand()*58,ry=5+cloudRand()*13;
-  const cg=skyCtx.createRadialGradient(cx,cy,1,cx,cy,rx);
-  cg.addColorStop(0,'rgba(255,255,255,.19)');cg.addColorStop(.55,'rgba(247,250,248,.105)');cg.addColorStop(1,'rgba(255,255,255,0)');
-  skyCtx.fillStyle=cg;skyCtx.beginPath();skyCtx.ellipse(cx,cy,rx,ry,cloudRand()*.15,0,Math.PI*2);skyCtx.fill();
+ for(let i=0;i<30;i++){
+  const cx=cloudRand()*1024,cy=78+layer*82+cloudRand()*54,rx=30+cloudRand()*72,ry=8+cloudRand()*17;
+  for(let puff=0;puff<3;puff++){
+   const px=cx+(puff-1)*rx*.42,py=cy+(cloudRand()-.5)*ry*.7,pr=rx*(.55+cloudRand()*.28);
+   const cg=skyCtx.createRadialGradient(px,py,1,px,py,pr);
+   cg.addColorStop(0,'rgba(255,255,255,.24)');cg.addColorStop(.48,'rgba(250,252,250,.14)');cg.addColorStop(1,'rgba(255,255,255,0)');
+   skyCtx.fillStyle=cg;skyCtx.beginPath();skyCtx.ellipse(px,py,pr,ry*(.65+cloudRand()*.45),cloudRand()*.12,0,Math.PI*2);skyCtx.fill();
+  }
  }
+}
+for(let i=0;i<24;i++){
+ const x=cloudRand()*1024,y=35+cloudRand()*115,w=35+cloudRand()*95;
+ skyCtx.strokeStyle='rgba(255,255,255,.075)';skyCtx.lineWidth=1+cloudRand()*2;
+ skyCtx.beginPath();skyCtx.moveTo(x,y);skyCtx.quadraticCurveTo(x+w*.5,y-5,x+w,y+cloudRand()*5);skyCtx.stroke();
 }
 skyTexture.update(false);
 const skyMaterial=new BABYLON.StandardMaterial('overdrive-sky-material',scene);
@@ -139,7 +148,14 @@ for(let i=0;i<p.length;i+=3){
  let x=p[i],z=p[i+2];
  p[i+1]=terrainHeightFormula(x,z);
  let h=p[i+1],cityMask=smoothWeight(x,z,0,0,145,135,.52),airportMask=smoothWeight(x,z,445,-330,112,176,.48);
- let c=cityMask>.5?new BABYLON.Color4(.59,.63,.56,1):airportMask>.5?new BABYLON.Color4(.58,.60,.59,1):h>72?new BABYLON.Color4(.78,.80,.77,1):h>30?new BABYLON.Color4(.74,.79,.69,1):h>12?new BABYLON.Color4(.76,.84,.66,1):h<.7?new BABYLON.Color4(.94,.84,.65,1):new BABYLON.Color4(.72,.84,.59,1);
+ const smoothstep=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+ const elevation=smoothstep(1.2,24,h),highRock=smoothstep(48,118,h),beach=1-smoothstep(.25,2.8,h);
+ const lowland=BABYLON.Color3.Lerp(new BABYLON.Color3(.39,.49,.31),new BABYLON.Color3(.53,.59,.37),elevation);
+ const rocky=BABYLON.Color3.Lerp(lowland,new BABYLON.Color3(.57,.57,.52),highRock*.72);
+ const coastal=BABYLON.Color3.Lerp(rocky,new BABYLON.Color3(.78,.69,.49),beach*.94);
+ const variation=1+(.025*Math.sin(x*.071+z*.043)+.018*Math.sin(z*.119-x*.037));
+ const natural=coastal.scale(variation);
+ const c=cityMask>.5?new BABYLON.Color4(.59,.63,.56,1):airportMask>.5?new BABYLON.Color4(.58,.60,.59,1):new BABYLON.Color4(natural.r,natural.g,natural.b,1);
  terrainColors.push(c.r,c.g,c.b,c.a);
 }
 island.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);
